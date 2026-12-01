@@ -1,0 +1,164 @@
+@model TheEstate.Models.RentalPackage
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit Rental Package - " + Model.Name;
+}
+
+<div class="mb-4">
+    <a asp-action="Packages" class="btn btn-outline-secondary btn-sm">
+        &larr; Back to Packages
+    </a>
+</div>
+
+<div class="bg-white rounded-3 border p-4 p-md-5 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <span class="badge bg-dark text-warning small">Package Editor</span>
+            <h3 class="font-serif fs-3 m-0">Edit Package: @Model.Name</h3>
+        </div>
+        <span class="text-muted small">ID #@Model.Id</span>
+    </div>
+
+    <form asp-action="EditPackage" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label small fw-bold text-muted text-uppercase">Package Name *</label>
+                <input asp-for="Name" class="form-control" required />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Slug" class="form-label small fw-bold text-muted text-uppercase">URL Slug *</label>
+                <input asp-for="Slug" class="form-control" required />
+                <span asp-validation-for="Slug" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="PriceInINR" class="form-label small fw-bold text-muted text-uppercase">Tariff (INR) *</label>
+                <div class="input-group">
+                    <span class="input-group-text">₹</span>
+                    <input asp-for="PriceInINR" type="number" step="100" class="form-control" required />
+                </div>
+                <span asp-validation-for="PriceInINR" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="PricingType" class="form-label small fw-bold text-muted text-uppercase">Pricing Unit *</label>
+                <select asp-for="PricingType" class="form-select">
+                    <option value="PerDay">Per Day</option>
+                    <option value="PerNight">Per Night</option>
+                    <option value="Per4Hours">Per 4 Hours (Slot)</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Category" class="form-label small fw-bold text-muted text-uppercase">Rental Category *</label>
+                <select asp-for="Category" class="form-select">
+                    <option value="EntireProperty">Entire Property</option>
+                    <option value="Mansion">Mansion</option>
+                    <option value="OutdoorFacility">Outdoor Facility (Pool/Lawn)</option>
+                    <option value="Room">Boutique Room</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="MaxGuests" class="form-label small fw-bold text-muted text-uppercase">Max Guest Capacity</label>
+                <input asp-for="MaxGuests" type="number" class="form-control" required />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="BaseGuests" class="form-label small fw-bold text-muted text-uppercase">Base Guests Included</label>
+                <input asp-for="BaseGuests" type="number" class="form-control" required />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="ExtraGuestFee" class="form-label small fw-bold text-muted text-uppercase">Extra Guest Fee (INR)</label>
+                <div class="input-group">
+                    <span class="input-group-text">₹</span>
+                    <input asp-for="ExtraGuestFee" type="number" class="form-control" required />
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="BedroomCount" class="form-label small fw-bold text-muted text-uppercase">Bedrooms</label>
+                <input asp-for="BedroomCount" type="number" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="BathroomCount" class="form-label small fw-bold text-muted text-uppercase">Bathrooms</label>
+                <input asp-for="BathroomCount" type="number" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="SizeSqFt" class="form-label small fw-bold text-muted text-uppercase">Living Space (Sq Ft)</label>
+                <input asp-for="SizeSqFt" type="number" class="form-control" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="CheckInTime" class="form-label small fw-bold text-muted text-uppercase">Standard Check-In</label>
+                <input asp-for="CheckInTime" class="form-control" placeholder="14:00" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="CheckOutTime" class="form-label small fw-bold text-muted text-uppercase">Standard Check-Out</label>
+                <input asp-for="CheckOutTime" class="form-control" placeholder="11:00" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label small fw-bold text-muted text-uppercase">Upload New Cover Photo (JPG/PNG/WEBP)</label>
+                <input type="file" name="coverImage" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                <div class="form-text">Upload directly from your computer, or keep/paste an Image URL on the right.</div>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ImageUrl" class="form-label small fw-bold text-muted text-uppercase">Cover Image URL *</label>
+                <input asp-for="ImageUrl" class="form-control" required />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Tagline" class="form-label small fw-bold text-muted text-uppercase">Short Tagline</label>
+                <input asp-for="Tagline" class="form-control" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="ShortDescription" class="form-label small fw-bold text-muted text-uppercase">Short Summary *</label>
+                <textarea asp-for="ShortDescription" rows="2" class="form-control" required></textarea>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="FullDescription" class="form-label small fw-bold text-muted text-uppercase">Full Narrative Description</label>
+                <textarea asp-for="FullDescription" rows="5" class="form-control"></textarea>
+            </div>
+
+            <div class="col-md-4">
+                <div class="form-check form-switch mt-2">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" />
+                    <label class="form-check-label fw-bold small" asp-for="IsActive">Package Active for Booking</label>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="form-check form-switch mt-2">
+                    <input class="form-check-input" type="checkbox" asp-for="IsFeatured" />
+                    <label class="form-check-label fw-bold small" asp-for="IsFeatured">Showcase on Homepage</label>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="DisplayOrder" class="form-label small fw-bold text-muted text-uppercase">Display Order</label>
+                <input asp-for="DisplayOrder" type="number" class="form-control" />
+            </div>
+
+            <div class="col-12 mt-4 pt-3 border-top d-flex gap-3">
+                <button type="submit" class="btn btn-dark px-4">
+                    Save Changes & Update Tariff
+                </button>
+                <a asp-action="Packages" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>

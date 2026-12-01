@@ -1,0 +1,98 @@
+@model TheEstate.Models.Booking
+@inject TheEstate.Services.ISiteSettingsService SiteSettingsService
+@{
+    ViewData["Title"] = "Reservation Confirmed";
+    var pkg = Model.RentalPackage!;
+    var payment = Model.Payments.FirstOrDefault(p => p.Status == TheEstate.Models.PaymentStatus.Completed);
+    var contactInfo = await SiteSettingsService.GetContactInfoAsync();
+}
+
+<div class="py-5 bg-dark text-white text-center position-relative" style="background: linear-gradient(180deg, rgba(13,35,28,0.92) 0%, rgba(13,35,28,0.98) 100%);">
+    <div class="container py-4">
+        <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center mb-3 shadow" style="width: 75px; height: 75px; font-size: 2.2rem;">
+            <i class="bi bi-check-lg"></i>
+        </div>
+        <span class="text-uppercase fw-bold text-warning small d-block" style="letter-spacing: 0.25em;">Payment Verified</span>
+        <h1 class="display-4 font-serif text-white mt-1">Your Sanctuary Awaits</h1>
+        <p class="text-white-50 mt-2 fs-5">
+            Booking Reference: <strong class="text-warning">#@Model.BookingReference</strong>
+        </p>
+    </div>
+</div>
+
+<div class="container py-5 my-3">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="bg-white rounded-4 border p-4 p-md-5 shadow-sm mb-4">
+                <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
+                    <div>
+                        <span class="badge bg-dark text-warning">@pkg.Category</span>
+                        <h3 class="font-serif fs-3 m-0">@pkg.Name</h3>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fw-bold">
+                        <i class="bi bi-patch-check-fill me-1"></i> CONFIRMED
+                    </span>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-6">
+                        <div class="small text-muted text-uppercase fw-bold">Check-In Date</div>
+                        <div class="fs-5 font-serif text-dark fw-bold">@Model.CheckInDate.ToString("ddd, dd MMMM yyyy")</div>
+                        <div class="small text-muted">Arrival Window: @(Model.TimeSlot ?? pkg.CheckInTime)</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted text-uppercase fw-bold">Check-Out Date</div>
+                        <div class="fs-5 font-serif text-dark fw-bold">@Model.CheckOutDate.ToString("ddd, dd MMMM yyyy")</div>
+                        <div class="small text-muted">Departure: @(Model.TimeSlot != null ? "End of Slot" : pkg.CheckOutTime)</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted text-uppercase fw-bold">Guest Particulars</div>
+                        <div class="fs-6 text-dark fw-semibold">@Model.CustomerName (@Model.NumberOfGuests Guests)</div>
+                        <div class="small text-muted">@Model.CustomerEmail &bull; @Model.CustomerPhone</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted text-uppercase fw-bold">Transaction Reference</div>
+                        <div class="fs-6 text-dark fw-semibold">@(payment?.TransactionId ?? "VERIFIED_TEST_TXN")</div>
+                        <div class="small text-muted">Total Paid: <strong class="text-success">₹@Model.TotalAmount.ToString("N0")</strong></div>
+                    </div>
+                </div>
+
+                @if (Model.BookingServices.Count > 0)
+                {
+                    <div class="p-3 bg-light rounded-3 mb-4 border">
+                        <div class="fw-bold text-dark small mb-2"><i class="bi bi-stars text-warning me-1"></i> Confirmed Add-On Services:</div>
+                        <ul class="list-unstyled m-0 small">
+                            @foreach (var s in Model.BookingServices)
+                            {
+                                <li><i class="bi bi-check2 text-success me-2"></i>@s.AddonService?.Name (Qty: @s.Quantity) - ₹@s.TotalPrice.ToString("N0")</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <div class="d-flex flex-wrap gap-3 pt-3 border-top">
+                    <a asp-action="Invoice" asp-route-bookingId="@Model.Id" class="btn btn-gold">
+                        <i class="bi bi-printer me-2"></i> View & Print Tax Invoice
+                    </a>
+                    <a asp-controller="Account" asp-action="MyBookings" class="btn btn-outline-estate">
+                        <i class="bi bi-calendar2-check me-2"></i> My Bookings Portal
+                    </a>
+                    <a href="https://wa.me/@contactInfo.WhatsAppNumber?text=Hello%20Concierge,%20I%20have%20a%20confirmed%20reservation%20#@Model.BookingReference." target="_blank" class="btn btn-outline-success">
+                        <i class="bi bi-whatsapp me-2"></i> WhatsApp Concierge
+                    </a>
+                </div>
+            </div>
+
+            <!-- Arrival & Valet Information -->
+            <div class="p-4 bg-white rounded-4 border shadow-sm">
+                <h5 class="font-serif fs-5 mb-3"><i class="bi bi-compass text-warning me-2"></i>Guest Arrival Guidelines</h5>
+                <ul class="text-muted small d-flex flex-column gap-2 mb-0 ps-3">
+                    <li>Please display your Booking Reference <strong>#@Model.BookingReference</strong> at the security valet gate (@contactInfo.PropertyAddress).</li>
+                    <li>Government-issued photo identification (Aadhaar, Passport, or Driving License) is required for adult guests at check-in.</li>
+                    <li>Complimentary high-speed estate mesh Wi-Fi password will be provided upon welcome drink reception.</li>
+                    <li>For navigation or arrival assistance, contact our 24/7 Butler Desk at @contactInfo.ContactPhone.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

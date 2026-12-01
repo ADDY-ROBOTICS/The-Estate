@@ -1,0 +1,138 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " - " : "")Admin Management Portal | THE ESTATE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="admin-body">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Admin Sidebar -->
+            <div class="col-lg-2 col-md-3 admin-sidebar">
+                <div class="admin-sidebar-brand d-flex align-items-center gap-3">
+                    <div class="brand-monogram" style="width: 36px; height: 36px; font-size: 1.1rem;">TE</div>
+                    <div>
+                        <div class="text-white fw-bold font-serif fs-5">THE ESTATE</div>
+                        <div class="text-warning text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.15em;">Admin Console</div>
+                    </div>
+                </div>
+
+                <div class="py-3">
+                    <a asp-controller="Admin" asp-action="Index" class="admin-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="Bookings" class="admin-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Bookings" || ViewContext.RouteData.Values["action"]?.ToString() == "BookingDetails" ? "active" : "")">
+                        <i class="bi bi-calendar-check"></i>
+                        <span>Bookings</span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="Packages" class="admin-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Packages" || ViewContext.RouteData.Values["action"]?.ToString() == "EditPackage" || ViewContext.RouteData.Values["action"]?.ToString() == "AddPackage" ? "active" : "")">
+                        <i class="bi bi-houses"></i>
+                        <span>Rental Packages</span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="Images" class="admin-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Images" ? "active" : "")">
+                        <i class="bi bi-images"></i>
+                        <span>Gallery & Photos</span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="Facilities" class="admin-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Facilities" ? "active" : "")">
+                        <i class="bi bi-patch-check"></i>
+                        <span>Facilities</span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="Services" class="admin-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Services" ? "active" : "")">
+                        <i class="bi bi-stars"></i>
+                        <span>Add-on Services</span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="BlockedDates" class="admin-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "BlockedDates" ? "active" : "")">
+                        <i class="bi bi-slash-circle"></i>
+                        <span>Block Availability</span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="Messages" class="admin-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Messages" ? "active" : "")">
+                        <i class="bi bi-chat-left-dots"></i>
+                        <span>Guest Inquiries</span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="Settings" class="admin-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Settings" ? "active" : "")">
+                        <i class="bi bi-sliders"></i>
+                        <span>Tax & Settings</span>
+                    </a>
+                </div>
+
+                <div class="px-3 mt-4 pt-4 border-top border-secondary">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-gold w-100 btn-sm mb-2">
+                        <i class="bi bi-box-arrow-up-right me-1"></i> Public Website
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="btn btn-outline-danger w-100 btn-sm">
+                            <i class="bi bi-box-arrow-right me-1"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Admin Main View -->
+            <div class="col-lg-10 col-md-9" style="min-height: 100vh; display: flex; flex-direction: column;">
+                <!-- Admin Header -->
+                <header class="bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center sticky-top shadow-sm">
+                    <h5 class="m-0 fw-bold text-dark font-serif fs-4">@(ViewData["Title"] ?? "Admin Control Panel")</h5>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                            <i class="bi bi-circle-fill fs-6 me-1"></i> Live Production DB
+                        </span>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle bg-dark text-warning d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                            <span class="fw-semibold text-dark">Estate Admin</span>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="p-4 flex-grow-1">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+                            <i class="bi bi-check-circle-fill fs-4 me-2"></i>
+                            <div>@TempData["SuccessMessage"]</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill fs-4 me-2"></i>
+                            <div>@TempData["ErrorMessage"]</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @RenderBody()
+                </div>
+
+                <footer class="bg-white border-top py-3 px-4 text-muted small d-flex justify-content-between">
+                    <span>THE ESTATE Hospitality Management Suite</span>
+                    <span>Server Time: @DateTime.UtcNow.ToString("dd MMM yyyy HH:mm") UTC</span>
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

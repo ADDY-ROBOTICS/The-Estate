@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Guest FAQs";
+}
+
+<div class="py-5 bg-dark text-white text-center" style="background: linear-gradient(180deg, rgba(13,35,28,0.9) 0%, rgba(13,35,28,0.95) 100%);">
+    <div class="container py-4">
+        <span class="text-uppercase fw-bold text-warning small" style="letter-spacing: 0.25em;">Guest Assistance</span>
+        <h1 class="display-5 font-serif text-white mt-2">Frequently Asked Questions</h1>
+    </div>
+</div>
+
+<div class="container py-5 my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="p-4 bg-white rounded-4 border shadow-sm">
+                <div class="accordion accordion-flush" id="faqDetailed">
+                    <div class="accordion-item border-bottom py-3">
+                        <h4 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold font-serif fs-5" type="button" data-bs-toggle="collapse" data-bs-target="#f1">
+                                What are the standard check-in and check-out timings?
+                            </button>
+                        </h4>
+                        <div id="f1" class="accordion-collapse collapse" data-bs-parent="#faqDetailed">
+                            <div class="accordion-body text-muted">
+                                Standard check-in time is 14:00 (2:00 PM) and check-out time is 11:00 AM. Early check-in or late checkout can be added during booking for ₹1,500/hour, subject to prior calendar availability.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border-bottom py-3">
+                        <h4 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold font-serif fs-5" type="button" data-bs-toggle="collapse" data-bs-target="#f2">
+                                What is the music and sound policy for outdoor lawns?
+                            </button>
+                        </h4>
+                        <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqDetailed">
+                            <div class="accordion-body text-muted">
+                                Acoustic and ambient music is permitted in the outdoor lawn and poolside areas until 10:00 PM in accordance with local regulations. Indoor music in the Mansion parlor and acoustic setup can continue throughout the night.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border-bottom py-3">
+                        <h4 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold font-serif fs-5" type="button" data-bs-toggle="collapse" data-bs-target="#f3">
+                                Can we bring our own alcoholic beverages?
+                            </button>
+                        </h4>
+                        <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqDetailed">
+                            <div class="accordion-body text-muted">
+                                Yes. For private gatherings, guests may bring their own duty-paid beverages. For larger corporate banquets or public events exceeding 30 guests, our concierge can assist with obtaining the standard temporary event excise permit.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item py-3">
+                        <h4 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold font-serif fs-5" type="button" data-bs-toggle="collapse" data-bs-target="#f4">
+                                Are pets allowed at The Estate?
+                            </button>
+                        </h4>
+                        <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faqDetailed">
+                            <div class="accordion-body text-muted">
+                                Well-behaved pets are welcome when the Entire Farmhouse is booked! Pets have 5 acres of fenced grassy grounds to enjoy. Please inform our concierge during booking so pet bedding and water bowls can be arranged.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

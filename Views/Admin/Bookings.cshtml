@@ -1,0 +1,116 @@
+@model List<TheEstate.Models.Booking>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Bookings & Reservations";
+    string selectedStatus = ViewBag.SelectedStatus as string ?? "";
+    string search = ViewBag.SearchTerm as string ?? "";
+}
+
+<div class="bg-white rounded-3 border p-4 shadow-sm mb-4">
+    <div class="row g-3 align-items-center">
+        <!-- Filter Tabs -->
+        <div class="col-lg-6">
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Bookings" asp-route-status="" asp-route-search="@search" class="btn btn-sm @(string.IsNullOrEmpty(selectedStatus) ? "btn-dark" : "btn-outline-secondary")">
+                    All (@Model.Count)
+                </a>
+                <a asp-action="Bookings" asp-route-status="Confirmed" asp-route-search="@search" class="btn btn-sm @(selectedStatus == "Confirmed" ? "btn-success" : "btn-outline-success")">
+                    Confirmed
+                </a>
+                <a asp-action="Bookings" asp-route-status="Pending" asp-route-search="@search" class="btn btn-sm @(selectedStatus == "Pending" ? "btn-warning" : "btn-outline-warning")">
+                    Pending
+                </a>
+                <a asp-action="Bookings" asp-route-status="Cancelled" asp-route-search="@search" class="btn btn-sm @(selectedStatus == "Cancelled" ? "btn-danger" : "btn-outline-danger")">
+                    Cancelled
+                </a>
+                <a asp-action="Bookings" asp-route-status="Completed" asp-route-search="@search" class="btn btn-sm @(selectedStatus == "Completed" ? "btn-info" : "btn-outline-info")">
+                    Completed
+                </a>
+            </div>
+        </div>
+
+        <!-- Search Input -->
+        <div class="col-lg-6">
+            <form method="get" asp-action="Bookings" class="d-flex gap-2 justify-content-lg-end">
+                <input type="hidden" name="status" value="@selectedStatus" />
+                <input type="text" name="search" class="form-control form-control-sm" style="max-width: 300px;" placeholder="Search ref, name, phone, email..." value="@search" />
+                <button type="submit" class="btn btn-dark btn-sm"><i class="bi bi-search"></i></button>
+                @if (!string.IsNullOrEmpty(search) || !string.IsNullOrEmpty(selectedStatus))
+                {
+                    <a asp-action="Bookings" class="btn btn-outline-secondary btn-sm" title="Clear Filters"><i class="bi bi-x-lg"></i></a>
+                }
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-3 border p-4 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Booking Ref</th>
+                    <th>Guest Details</th>
+                    <th>Rental Space</th>
+                    <th>Stay Dates</th>
+                    <th>Guests</th>
+                    <th>Total (INR)</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                            No reservations found matching the specified criteria.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var b in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold font-serif fs-5">#@b.BookingReference</td>
+                            <td>
+                                <div class="fw-bold text-dark">@b.CustomerName</div>
+                                <div class="small text-muted"><i class="bi bi-telephone me-1"></i>@b.CustomerPhone</div>
+                                <div class="small text-muted"><i class="bi bi-envelope me-1"></i>@b.CustomerEmail</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@b.RentalPackage?.Name</div>
+                                <span class="badge bg-light text-dark border" style="font-size: 0.72rem;">@b.RentalPackage?.Category</span>
+                            </td>
+                            <td class="small">
+                                <div class="fw-semibold">@b.CheckInDate.ToString("dd MMM yyyy")</div>
+                                <div class="text-muted">to @b.CheckOutDate.ToString("dd MMM yyyy")</div>
+                                @if (!string.IsNullOrEmpty(b.TimeSlot))
+                                {
+                                    <span class="badge bg-secondary" style="font-size: 0.65rem;">@b.TimeSlot</span>
+                                }
+                            </td>
+                            <td class="text-center">@b.NumberOfGuests</td>
+                            <td class="fw-bold text-success font-serif fs-5">₹@b.TotalAmount.ToString("N0")</td>
+                            <td>
+                                <span class="badge @(b.Status == TheEstate.Models.BookingStatus.Confirmed ? "badge-status-confirmed" : b.Status == TheEstate.Models.BookingStatus.Cancelled ? "badge-status-cancelled" : b.Status == TheEstate.Models.BookingStatus.Completed ? "badge-status-completed" : "badge-status-pending") px-3 py-2">
+                                    @b.Status
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="BookingDetails" asp-route-id="@b.Id" class="btn btn-outline-dark btn-sm me-1">
+                                    Manage
+                                </a>
+                                <a asp-controller="Booking" asp-action="Invoice" asp-route-bookingId="@b.Id" class="btn btn-outline-secondary btn-sm" title="View Tax Invoice" target="_blank">
+                                    <i class="bi bi-printer"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

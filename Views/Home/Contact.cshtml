@@ -1,0 +1,117 @@
+@model TheEstate.Models.ContactMessage
+@inject TheEstate.Services.ISiteSettingsService SiteSettingsService
+@{
+    ViewData["Title"] = "Concierge & Location";
+    var contactInfo = await SiteSettingsService.GetContactInfoAsync();
+}
+
+<div class="py-5 bg-dark text-white position-relative" style="background: linear-gradient(180deg, rgba(13,35,28,0.9) 0%, rgba(13,35,28,0.95) 100%), url('https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1600&q=80') center/cover;">
+    <div class="container py-5 text-center">
+        <span class="text-uppercase fw-bold text-warning small" style="letter-spacing: 0.25em;">Direct Reservations</span>
+        <h1 class="display-4 font-serif text-white mt-2">Connect With The Estate Concierge</h1>
+        <div class="mx-auto mt-3" style="width: 80px; height: 3px; background-color: var(--color-gold);"></div>
+    </div>
+</div>
+
+<div class="container py-5 my-4">
+    <div class="row g-5">
+        <div class="col-lg-5">
+            <div class="p-4 p-md-5 bg-white rounded-4 border shadow-sm">
+                <span class="text-uppercase fw-bold small text-warning" style="letter-spacing: 0.15em;">Get in Touch</span>
+                <h3 class="font-serif fs-3 mt-1 mb-4">Direct Contact Information</h3>
+
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-success fs-4" style="width: 50px; height: 50px; flex-shrink: 0;">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark font-serif fs-5">Sanctuary Address</div>
+                        <div class="text-muted small">@contactInfo.PropertyAddress</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-success fs-4" style="width: 50px; height: 50px; flex-shrink: 0;">
+                        <i class="bi bi-telephone"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark font-serif fs-5">Hotline & Reservations</div>
+                        <div class="text-muted small">@contactInfo.ContactPhone</div>
+                        <div class="text-muted small">Available 24 Hours for confirmed guests</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-success fs-4" style="width: 50px; height: 50px; flex-shrink: 0;">
+                        <i class="bi bi-whatsapp"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark font-serif fs-5">WhatsApp Direct</div>
+                        <a href="https://wa.me/@contactInfo.WhatsAppNumber" target="_blank" class="text-success fw-semibold small">
+                            Chat immediately on WhatsApp &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3 mt-4" style="background-color: var(--color-cream); border: 1px dashed var(--color-gold);">
+                    <div class="fw-bold text-dark small"><i class="bi bi-car-front text-warning me-1"></i> Valet & Helipad Access</div>
+                    <div class="small text-muted">Ample secure valet parking for up to 30 private luxury vehicles. Private landing permissions on advance notice.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="p-4 p-md-5 bg-white rounded-4 border shadow-sm">
+                <span class="text-uppercase fw-bold small text-warning" style="letter-spacing: 0.15em;">Private Inquiry</span>
+                <h3 class="font-serif fs-3 mt-1 mb-4">Send An Enquiry To Our Manager</h3>
+
+                <form asp-action="Contact" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label small fw-bold">Full Name *</label>
+                            <input asp-for="Name" class="form-control py-2" placeholder="e.g. Vikram Singhania" required />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label small fw-bold">Email Address *</label>
+                            <input asp-for="Email" class="form-control py-2" placeholder="name@domain.com" required />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label small fw-bold">Contact Number</label>
+                            <input asp-for="Phone" class="form-control py-2" placeholder="+91 96608 46577" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Subject" class="form-label small fw-bold">Event / Space Interested In *</label>
+                            <input asp-for="Subject" class="form-control py-2" placeholder="e.g. Family Reunion in Dec" required />
+                            <span asp-validation-for="Subject" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Message" class="form-label small fw-bold">Your Inquiry & Special Requirements *</label>
+                            <textarea asp-for="Message" rows="5" class="form-control" placeholder="Share your estimated guest count, dates, catering preferences, or private photoshoot details..." required></textarea>
+                            <span asp-validation-for="Message" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-gold btn-lg w-100">
+                                <i class="bi bi-send me-2"></i> Submit Concierge Request
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Map Card -->
+    <div class="mt-5 p-4 bg-white rounded-4 border shadow-sm">
+        <h4 class="font-serif fs-4 mb-3"><i class="bi bi-map text-warning me-2"></i>Estate Surroundings & Map Reference — Bhilwara, Rajasthan</h4>
+        <div class="ratio ratio-21x9 rounded-3 overflow-hidden border">
+            <iframe src="https://maps.google.com/maps?q=Malola%20Ring%20Road%20Bhilwara%20Rajasthan&t=&z=14&ie=UTF8&iwloc=&output=embed" 
+                    style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+    </div>
+</div>

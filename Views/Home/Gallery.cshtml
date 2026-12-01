@@ -1,0 +1,45 @@
+@model List<TheEstate.Models.PropertyImage>
+@{
+    ViewData["Title"] = "Estate Visual Gallery & Architecture";
+}
+
+<div class="py-5 bg-dark text-white position-relative" style="background: linear-gradient(180deg, rgba(13,35,28,0.9) 0%, rgba(13,35,28,0.95) 100%), url('https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1600&q=80') center/cover;">
+    <div class="container py-5 text-center">
+        <span class="text-uppercase fw-bold text-warning small" style="letter-spacing: 0.25em;">Visual Splendor</span>
+        <h1 class="display-4 font-serif text-white mt-2">The Estate Photo Gallery</h1>
+        <div class="mx-auto mt-3" style="width: 80px; height: 3px; background-color: var(--color-gold);"></div>
+        <p class="text-white-50 mt-3 mx-auto" style="max-width: 650px;">
+            Immerse yourself in high-resolution photography capturing daybreak across the manicured lawns, the amber glow of evening bonfires, and interior palatial living.
+        </p>
+    </div>
+</div>
+
+<div class="container py-5 my-4">
+    <!-- Category Filter Buttons -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
+        <button type="button" class="gallery-filter-btn active" data-filter="all">All Spaces (20+)</button>
+        <button type="button" class="gallery-filter-btn" data-filter="Mansion">Heritage Mansion</button>
+        <button type="button" class="gallery-filter-btn" data-filter="Pool">Infinity Pool</button>
+        <button type="button" class="gallery-filter-btn" data-filter="Lawns">5-Acre Lawns</button>
+        <button type="button" class="gallery-filter-btn" data-filter="Rooms">Boutique Suites</button>
+        <button type="button" class="gallery-filter-btn" data-filter="Dining">Gourmet Dining</button>
+        <button type="button" class="gallery-filter-btn" data-filter="Night">Night & Bonfires</button>
+    </div>
+
+    <!-- Gallery Grid -->
+    <div class="row g-4" id="galleryGrid">
+        @foreach (var img in Model)
+        {
+            <div class="col-lg-4 col-md-6 gallery-item-wrapper">
+                <div class="gallery-grid-item" data-title="@img.Title" data-category="@img.Category">
+                    <img src="@img.ImageUrl" alt="@img.Title" class="gallery-grid-img" />
+                    <div class="gallery-overlay">
+                        <span class="badge bg-warning text-dark mb-1 align-self-start">@img.Category</span>
+                        <div class="text-white font-serif fs-4 fw-bold">@img.Title</div>
+                        <small class="text-white-50"><i class="bi bi-zoom-in me-1"></i> Tap to enlarge</small>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

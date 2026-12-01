@@ -1,0 +1,64 @@
+@model TheEstate.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Create A Guest Account";
+}
+
+<div class="container py-5 my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="bg-white rounded-4 border p-4 p-md-5 shadow-sm">
+                <div class="text-center mb-4">
+                    <div class="brand-monogram mx-auto mb-2">TE</div>
+                    <h2 class="font-serif fs-2 fw-bold text-dark mb-1">Create Guest Account</h2>
+                    <p class="small text-muted">Experience priority reservations, invoice tracking, and member concierge benefits.</p>
+                </div>
+
+                <form asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="FullName" class="form-label small fw-bold text-muted text-uppercase">Full Legal Name *</label>
+                            <input asp-for="FullName" class="form-control py-2" placeholder="e.g. Vikramaditya Singhania" required />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label small fw-bold text-muted text-uppercase">Email Address *</label>
+                            <input asp-for="Email" type="email" class="form-control py-2" placeholder="name@domain.com" required />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label small fw-bold text-muted text-uppercase">Mobile Number *</label>
+                            <input asp-for="PhoneNumber" class="form-control py-2" placeholder="+91 96608 46577" required />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="City" class="form-label small fw-bold text-muted text-uppercase">City / Region</label>
+                            <input asp-for="City" class="form-control py-2" placeholder="e.g. Bhilwara, Rajasthan" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label small fw-bold text-muted text-uppercase">Password *</label>
+                            <input asp-for="Password" type="password" class="form-control py-2" placeholder="••••••••" required />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label small fw-bold text-muted text-uppercase">Confirm Password *</label>
+                            <input asp-for="ConfirmPassword" type="password" class="form-control py-2" placeholder="••••••••" required />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-gold btn-lg w-100 py-3">
+                                Complete Registration & Access Member Rates
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="text-center small text-muted mt-4">
+                    Already a registered member? <a asp-action="Login" class="text-success fw-bold">Sign In Here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

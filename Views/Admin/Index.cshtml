@@ -1,0 +1,212 @@
+@model TheEstate.ViewModels.AdminDashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Executive Overview";
+}
+
+<!-- Stat Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-sm-6">
+        <div class="admin-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small text-uppercase fw-bold">Total Revenue</div>
+                    <div class="fs-2 fw-bold text-success font-serif mt-1">₹@Model.TotalRevenue.ToString("N0")</div>
+                    <div class="small text-muted"><i class="bi bi-graph-up-arrow text-success me-1"></i> Lifetime verified earnings</div>
+                </div>
+                <div class="admin-stat-icon bg-success-subtle text-success">
+                    <i class="bi bi-currency-rupee"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="admin-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small text-uppercase fw-bold">Total Bookings</div>
+                    <div class="fs-2 fw-bold text-dark font-serif mt-1">@Model.TotalBookings</div>
+                    <div class="small text-muted"><i class="bi bi-calendar-check text-primary me-1"></i> Active: @Model.ActiveBookings</div>
+                </div>
+                <div class="admin-stat-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-calendar-week"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="admin-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small text-uppercase fw-bold">Registered Guests</div>
+                    <div class="fs-2 fw-bold text-dark font-serif mt-1">@Model.TotalCustomers</div>
+                    <div class="small text-muted"><i class="bi bi-person-check text-warning me-1"></i> Verified profiles</div>
+                </div>
+                <div class="admin-stat-icon bg-warning-subtle text-warning-emphasis">
+                    <i class="bi bi-people"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="admin-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small text-uppercase fw-bold">Inquiries</div>
+                    <div class="fs-2 fw-bold text-dark font-serif mt-1">@Model.UnreadMessages</div>
+                    <div class="small text-muted"><i class="bi bi-envelope text-info me-1"></i> Unread guest messages</div>
+                </div>
+                <div class="admin-stat-icon bg-info-subtle text-info">
+                    <i class="bi bi-chat-dots"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="bg-white rounded-3 border p-4 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="font-serif fs-5 m-0 fw-bold">Monthly Revenue Trend (INR)</h5>
+                <span class="badge bg-light text-muted border">Year @DateTime.UtcNow.Year</span>
+            </div>
+            <div style="height: 280px;">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="bg-white rounded-3 border p-4 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="font-serif fs-5 m-0 fw-bold">Bookings Distribution</h5>
+                <span class="badge bg-light text-muted border">By Package</span>
+            </div>
+            <div style="height: 280px;" class="d-flex align-items-center justify-content-center">
+                <canvas id="packageChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Bookings Table -->
+<div class="bg-white rounded-3 border p-4 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="font-serif fs-5 m-0 fw-bold">Recent Reservations</h5>
+        <a asp-action="Bookings" class="btn btn-outline-dark btn-sm">View All Bookings &rarr;</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Reference</th>
+                    <th>Customer</th>
+                    <th>Rental Package</th>
+                    <th>Dates</th>
+                    <th>Total (INR)</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model.RecentBookings)
+                {
+                    <tr>
+                        <td class="fw-bold font-serif fs-6">#@b.BookingReference</td>
+                        <td>
+                            <div class="fw-semibold">@b.CustomerName</div>
+                            <div class="small text-muted">@b.CustomerPhone</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@b.RentalPackage?.Name</div>
+                            <div class="small text-muted">@b.RentalPackage?.Category</div>
+                        </td>
+                        <td class="small">@b.CheckInDate.ToString("dd MMM") - @b.CheckOutDate.ToString("dd MMM yyyy")</td>
+                        <td class="fw-bold text-success">₹@b.TotalAmount.ToString("N0")</td>
+                        <td>
+                            <span class="badge @(b.Status == TheEstate.Models.BookingStatus.Confirmed ? "badge-status-confirmed" : b.Status == TheEstate.Models.BookingStatus.Cancelled ? "badge-status-cancelled" : "badge-status-pending") px-2 py-1">
+                                @b.Status
+                            </span>
+                        </td>
+                        <td>
+                            <a asp-action="BookingDetails" asp-route-id="@b.Id" class="btn btn-sm btn-outline-estate">
+                                Manage
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Revenue Chart
+        const revCtx = document.getElementById('revenueChart').getContext('2d');
+        const revData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRevenue.Values));
+        const revLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRevenue.Keys));
+
+        new Chart(revCtx, {
+            type: 'line',
+            data: {
+                labels: revLabels,
+                datasets: [{
+                    label: 'Revenue (₹)',
+                    data: revData,
+                    borderColor: '#163D32',
+                    backgroundColor: 'rgba(22, 61, 50, 0.08)',
+                    fill: true,
+                    tension: 0.35,
+                    pointBackgroundColor: '#C6A66B',
+                    pointBorderColor: '#163D32',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function (val) { return '₹' + val.toLocaleString(); }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Package Distribution Chart
+        const pkgCtx = document.getElementById('packageChart').getContext('2d');
+        const pkgData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.BookingsByPackage.Values));
+        const pkgLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.BookingsByPackage.Keys));
+
+        new Chart(pkgCtx, {
+            type: 'doughnut',
+            data: {
+                labels: pkgLabels,
+                datasets: [{
+                    data: pkgData.length > 0 && pkgData.some(x => x > 0) ? pkgData : [1, 1, 1, 1],
+                    backgroundColor: ['#163D32', '#C6A66B', '#347B68', '#E5A93C', '#2A4D3E', '#8E6E34', '#557C6F', '#BA9252', '#0D231C']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, font: { size: 10 } }
+                    }
+                }
+            }
+        });
+    </script>
+}

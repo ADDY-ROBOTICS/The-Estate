@@ -1,0 +1,91 @@
+@model List<TheEstate.Models.PropertyImage>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Gallery & Real Farmhouse Photos";
+    var packages = ViewBag.Packages as List<TheEstate.Models.RentalPackage> ?? new List<TheEstate.Models.RentalPackage>();
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="bg-white rounded-3 border p-4 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="font-serif fs-5 m-0 fw-bold">Gallery Photos (@Model.Count)</h5>
+                <a asp-controller="Home" asp-action="Gallery" target="_blank" class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> View Public Gallery
+                </a>
+            </div>
+
+            <div class="row g-3">
+                @foreach (var img in Model)
+                {
+                    <div class="col-md-4 col-sm-6">
+                        <div class="border rounded-3 overflow-hidden h-100 d-flex flex-column">
+                            <img src="@img.ImageUrl" alt="@img.Title" class="w-100 object-fit-cover" style="height: 150px;" />
+                            <div class="p-2 flex-grow-1 d-flex flex-column justify-content-between">
+                                <div>
+                                    <span class="badge bg-dark text-warning mb-1" style="font-size: 0.65rem;">@img.Category</span>
+                                    <div class="fw-bold small text-dark">@img.Title</div>
+                                    @if (img.RentalPackage != null)
+                                    {
+                                        <div class="text-muted" style="font-size: 0.72rem;">Linked: @img.RentalPackage.Name</div>
+                                    }
+                                </div>
+                                <form asp-action="DeleteImage" asp-route-id="@img.Id" method="post" onsubmit="return confirm('Remove this photo?');" class="mt-2">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                        <i class="bi bi-trash me-1"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="bg-white rounded-3 border p-4 shadow-sm sticky-top" style="top: 90px;">
+            <h5 class="font-serif fs-5 mb-3 fw-bold">Upload Farmhouse Photo</h5>
+            <form asp-action="UploadImage" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Select Image File (JPG/PNG/WEBP)</label>
+                    <input type="file" name="imageFile" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Photo Title / Caption *</label>
+                    <input name="title" class="form-control form-control-sm" placeholder="e.g. Front Lawn & Pool View" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Gallery Category *</label>
+                    <select name="category" class="form-select form-select-sm">
+                        <option value="Mansion">Mansion</option>
+                        <option value="Pool">Pool</option>
+                        <option value="Lawns">Lawns</option>
+                        <option value="Rooms">Rooms</option>
+                        <option value="Dining">Dining</option>
+                        <option value="Night">Night</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Link to Rental Space (Optional)</label>
+                    <select name="rentalPackageId" class="form-select form-select-sm">
+                        <option value="">General Estate Gallery</option>
+                        @foreach (var p in packages)
+                        {
+                            <option value="@p.Id">@p.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Or Paste Image URL</label>
+                    <input name="imageUrl" class="form-control form-control-sm" placeholder="https://..." />
+                </div>
+                <button type="submit" class="btn btn-dark btn-sm w-100">
+                    <i class="bi bi-cloud-upload me-1"></i> Upload Photo to Gallery
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,100 @@
+@model List<TheEstate.Models.BlockedDate>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Block Availability & Maintenance";
+    var packages = ViewBag.Packages as List<TheEstate.Models.RentalPackage> ?? new List<TheEstate.Models.RentalPackage>();
+}
+
+<div class="row g-4">
+    <!-- List of Blocks -->
+    <div class="col-lg-8">
+        <div class="bg-white rounded-3 border p-4 shadow-sm">
+            <h5 class="font-serif fs-5 mb-3 fw-bold">Scheduled Maintenance & Availability Blocks</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Target Scope</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Reason / Event</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    No active calendar maintenance blocks. All unoccupied dates are open for booking.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var b in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (b.RentalPackage != null)
+                                        {
+                                            <span class="badge bg-light text-dark border">@b.RentalPackage.Name</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">ENTIRE ESTATE (All 5 Acres)</span>
+                                        }
+                                    </td>
+                                    <td class="fw-semibold">@b.StartDate.ToString("dd MMM yyyy")</td>
+                                    <td class="fw-semibold">@b.EndDate.ToString("dd MMM yyyy")</td>
+                                    <td class="small text-muted">@b.Reason</td>
+                                    <td class="text-end">
+                                        <form asp-action="DeleteBlockedDate" asp-route-id="@b.Id" method="post" onsubmit="return confirm('Remove calendar block?');" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Add Block -->
+    <div class="col-lg-4">
+        <div class="bg-white rounded-3 border p-4 shadow-sm">
+            <h5 class="font-serif fs-5 mb-3 fw-bold">Block Date Range</h5>
+            <form asp-action="AddBlockedDate" method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Target Space</label>
+                    <select name="RentalPackageId" class="form-select form-select-sm">
+                        <option value="">ENTIRE ESTATE (Block Everything)</option>
+                        @foreach (var p in packages)
+                        {
+                            <option value="@p.Id">@p.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Start Date *</label>
+                    <input name="StartDate" type="date" class="form-control form-control-sm" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">End Date *</label>
+                    <input name="EndDate" type="date" class="form-control form-control-sm" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Reason *</label>
+                    <input name="Reason" class="form-control form-control-sm" placeholder="e.g. Lawn deep aeration & pool maintenance" required />
+                </div>
+                <button type="submit" class="btn btn-danger btn-sm w-100">
+                    <i class="bi bi-slash-circle me-1"></i> Block Calendar Dates
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

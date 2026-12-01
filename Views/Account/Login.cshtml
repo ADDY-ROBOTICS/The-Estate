@@ -1,0 +1,75 @@
+@model TheEstate.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Guest & Member Sign In";
+}
+
+<div class="container py-5 my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="bg-white rounded-4 border p-4 p-md-5 shadow-sm">
+                <div class="text-center mb-4">
+                    <div class="brand-monogram mx-auto mb-2">TE</div>
+                    <h2 class="font-serif fs-2 fw-bold text-dark mb-1">Welcome Back</h2>
+                    <p class="small text-muted">Sign in to manage your bookings and access concierge services</p>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label small fw-bold text-muted text-uppercase">Email Address</label>
+                        <input asp-for="Email" class="form-control py-2" id="loginEmail" placeholder="name@domain.com" required />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label small fw-bold text-muted text-uppercase">Password</label>
+                        <input asp-for="Password" class="form-control py-2" id="loginPassword" type="password" placeholder="••••••••" required />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" asp-for="RememberMe" />
+                            <label class="form-check-label small text-muted" asp-for="RememberMe">Remember this browser</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold btn-lg w-100 py-3 mb-3">
+                        Sign In to The Estate
+                    </button>
+                </form>
+
+                <!-- Quick Test Logins for Review -->
+                <div class="p-3 bg-light rounded-3 border mb-4">
+                    <div class="small fw-bold text-dark mb-2 text-center text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.1em;">
+                        <i class="bi bi-lightning-charge text-warning"></i> One-Click Demo Credentials
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-dark btn-sm flex-fill" onclick="setDemo('admin@theestate.com', 'Admin@123')">
+                            <i class="bi bi-shield-lock me-1"></i> Admin
+                        </button>
+                        <button type="button" class="btn btn-outline-estate btn-sm flex-fill" onclick="setDemo('customer@theestate.com', 'Customer@123')">
+                            <i class="bi bi-person me-1"></i> Customer
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-center small text-muted">
+                    New to The Estate? <a asp-action="Register" class="text-success fw-bold">Create a Guest Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function setDemo(email, pass) {
+            document.getElementById('loginEmail').value = email;
+            document.getElementById('loginPassword').value = pass;
+        }
+    </script>
+}

@@ -1,0 +1,120 @@
+@model List<TheEstate.Models.RentalPackage>
+@{
+    ViewData["Title"] = "Transparent Luxury Pricing & Rental Matrix";
+    var facilities = ViewBag.AllFacilities as List<TheEstate.Models.Facility> ?? new List<TheEstate.Models.Facility>();
+}
+
+<div class="py-5 bg-dark text-white position-relative" style="background: linear-gradient(180deg, rgba(13,35,28,0.9) 0%, rgba(13,35,28,0.95) 100%), url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=80') center/cover;">
+    <div class="container py-5 text-center">
+        <span class="text-uppercase fw-bold text-warning small" style="letter-spacing: 0.25em;">Transparent Hospitality</span>
+        <h1 class="display-4 font-serif text-white mt-2">Rental Tariffs & Comparison Matrix</h1>
+        <div class="mx-auto mt-3" style="width: 80px; height: 3px; background-color: var(--color-gold);"></div>
+        <p class="text-white-50 mt-3 mx-auto" style="max-width: 650px;">
+            Clear, honest luxury tariffs in Indian Rupees (INR). All packages include dedicated valet, high-speed Wi-Fi, and 100% generator backup.
+        </p>
+    </div>
+</div>
+
+<div class="container py-5 my-4">
+    <!-- Grid Cards of All 9 Options -->
+    <div class="row g-4 mb-5">
+        @foreach (var pkg in Model)
+        {
+            <div class="col-lg-4 col-md-6">
+                <div class="rental-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-dark text-warning border border-warning-subtle py-2 px-3">@pkg.Category</span>
+                        @if (pkg.IsFeatured)
+                        {
+                            <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i> Popular</span>
+                        }
+                    </div>
+
+                    <h3 class="font-serif fs-3 mb-1">@pkg.Name</h3>
+                    <p class="small text-muted mb-3">@pkg.Tagline</p>
+
+                    <div class="p-3 rounded-3 mb-4" style="background-color: var(--color-cream); border: 1px solid var(--color-cream-dark);">
+                        <div class="d-flex align-items-baseline gap-1">
+                            <span class="display-6 fw-bold font-serif text-success">₹@pkg.PriceInINR.ToString("N0")</span>
+                            <span class="text-muted fw-semibold">@pkg.PricingUnitDisplay</span>
+                        </div>
+                        <div class="small text-muted mt-1">
+                            Includes @pkg.BaseGuests guests &bull; Extra: ₹@pkg.ExtraGuestFee/guest
+                        </div>
+                    </div>
+
+                    <ul class="list-unstyled mb-4 small d-flex flex-column gap-2">
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Max Capacity:</strong> @pkg.MaxGuests guests</li>
+                        @if (pkg.BedroomCount > 0)
+                        {
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Bedrooms:</strong> @pkg.BedroomCount Luxury En-suite</li>
+                        }
+                        @if (pkg.SizeSqFt > 0)
+                        {
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Living Area:</strong> @pkg.SizeSqFt.ToString("N0") sq ft</li>
+                        }
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Schedule:</strong> Check-in @pkg.CheckInTime | Out @pkg.CheckOutTime</li>
+                    </ul>
+
+                    <div class="mt-auto d-grid gap-2">
+                        <a asp-controller="Booking" asp-action="Create" asp-route-packageId="@pkg.Id" class="btn btn-gold">
+                            <i class="bi bi-calendar2-check me-2"></i> Book This Space
+                        </a>
+                        <a asp-controller="Rentals" asp-action="Details" asp-route-slug="@pkg.Slug" class="btn btn-outline-estate btn-sm">
+                            View Full Details & Photos &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="bg-white rounded-4 border p-4 p-md-5 shadow-sm mt-5">
+        <h3 class="font-serif fs-3 mb-4 text-center">Facility Inclusion Comparison</h3>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="min-width: 200px;">Rental Package</th>
+                        <th>Tariff (INR)</th>
+                        <th>Max Guests</th>
+                        <th>Infinity Pool</th>
+                        <th>Heritage Mansion</th>
+                        <th>5-Acre Lawns</th>
+                        <th>Chef Kitchen</th>
+                        <th>Butler</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        var facNames = p.PackageFacilities.Where(pf => pf.Facility != null).Select(pf => pf.Facility!.Name.ToLower()).ToList();
+                        bool hasPool = facNames.Any(f => f.Contains("pool")) || p.Category == TheEstate.Models.RentalCategory.EntireProperty;
+                        bool hasMansion = facNames.Any(f => f.Contains("mansion")) || p.Category == TheEstate.Models.RentalCategory.EntireProperty || p.Category == TheEstate.Models.RentalCategory.Mansion;
+                        bool hasLawn = facNames.Any(f => f.Contains("lawn")) || p.Category == TheEstate.Models.RentalCategory.EntireProperty;
+                        bool hasKitchen = facNames.Any(f => f.Contains("kitchen")) || p.Category == TheEstate.Models.RentalCategory.EntireProperty;
+                        bool hasButler = facNames.Any(f => f.Contains("butler")) || p.Category == TheEstate.Models.RentalCategory.EntireProperty;
+
+                        <tr>
+                            <td class="fw-bold text-dark font-serif fs-5">@p.Name</td>
+                            <td class="fw-semibold text-success">₹@p.PriceInINR.ToString("N0") <span class="small text-muted">@p.PricingUnitDisplay</span></td>
+                            <td>@p.MaxGuests</td>
+                            <td>@(hasPool ? Html.Raw("<i class=\"bi bi-check-circle-fill text-success fs-5\"></i>") : Html.Raw("<i class=\"bi bi-dash text-muted\"></i>"))</td>
+                            <td>@(hasMansion ? Html.Raw("<i class=\"bi bi-check-circle-fill text-success fs-5\"></i>") : Html.Raw("<i class=\"bi bi-dash text-muted\"></i>"))</td>
+                            <td>@(hasLawn ? Html.Raw("<i class=\"bi bi-check-circle-fill text-success fs-5\"></i>") : Html.Raw("<i class=\"bi bi-dash text-muted\"></i>"))</td>
+                            <td>@(hasKitchen ? Html.Raw("<i class=\"bi bi-check-circle-fill text-success fs-5\"></i>") : Html.Raw("<i class=\"bi bi-dash text-muted\"></i>"))</td>
+                            <td>@(hasButler ? Html.Raw("<i class=\"bi bi-check-circle-fill text-success fs-5\"></i>") : Html.Raw("<i class=\"bi bi-dash text-muted\"></i>"))</td>
+                            <td>
+                                <a asp-controller="Booking" asp-action="Create" asp-route-packageId="@p.Id" class="btn btn-outline-estate btn-sm">
+                                    Book
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

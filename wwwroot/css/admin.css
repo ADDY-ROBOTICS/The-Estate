@@ -1,0 +1,98 @@
+/* ===================================================================
+   THE ESTATE - ADMIN PORTAL STYLING
+   =================================================================== */
+
+:root {
+    --admin-sidebar-bg: #0D231C;
+    --admin-sidebar-active: #163D32;
+    --admin-accent-gold: #C6A66B;
+    --admin-body-bg: #F4F6F5;
+    --admin-card-bg: #FFFFFF;
+}
+
+body.admin-body {
+    background-color: var(--admin-body-bg);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #2D3748;
+}
+
+.admin-sidebar {
+    min-height: 100vh;
+    background-color: var(--admin-sidebar-bg);
+    color: #D3DCD7;
+    border-right: 1px solid rgba(198, 166, 107, 0.2);
+}
+
+.admin-sidebar-brand {
+    padding: 1.5rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.admin-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 1.25rem;
+    color: #B2C2BB;
+    font-size: 0.92rem;
+    font-weight: 500;
+    border-radius: 8px;
+    margin: 0.25rem 0.75rem;
+    transition: all 0.25s ease;
+}
+.admin-nav-item:hover {
+    background-color: var(--admin-sidebar-active);
+    color: var(--admin-accent-gold);
+}
+.admin-nav-item.active {
+    background-color: var(--admin-sidebar-active);
+    color: var(--admin-accent-gold);
+    font-weight: 600;
+    border-left: 3px solid var(--admin-accent-gold);
+}
+
+.admin-stat-card {
+    background: var(--admin-card-bg);
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    transition: transform 0.25s ease;
+}
+.admin-stat-card:hover {
+    transform: translateY(-3px);
+}
+.admin-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.badge-status-confirmed {
+    background-color: #DEF7EC;
+    color: #03543F;
+    border: 1px solid #BCF0DA;
+    font-weight: 600;
+}
+.badge-status-pending {
+    background-color: #FEF08A;
+    color: #713F12;
+    border: 1px solid #FDE047;
+    font-weight: 600;
+}
+.badge-status-cancelled {
+    background-color: #FDE8E8;
+    color: #9B1C1C;
+    border: 1px solid #F8B4B4;
+    font-weight: 600;
+}
+.badge-status-completed {
+    background-color: #E1EFFE;
+    color: #1E429F;
+    border: 1px solid #C3DDFD;
+    font-weight: 600;
+}

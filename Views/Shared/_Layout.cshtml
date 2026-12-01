@@ -1,0 +1,253 @@
+@using Microsoft.AspNetCore.Identity
+@using TheEstate.Services
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject ISiteSettingsService SiteSettingsService
+@{
+    var contactInfo = await SiteSettingsService.GetContactInfoAsync();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " - " : "")THE ESTATE | Luxury Farmhouse & Private Villa</title>
+    <meta name="description" content="Discover THE ESTATE - an ultra-luxury 5-acre private farmhouse retreat featuring a heritage mansion, Olympic infinity pool, lush manicured lawns, and presidential suites." />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <!-- Razorpay Checkout JS -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <!-- Site CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- Top Announcement Bar -->
+    <div class="top-bar py-2 d-none d-md-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-4">
+                <span><i class="bi bi-geo-alt text-warning me-1"></i> @contactInfo.PropertyAddress</span>
+                <span><i class="bi bi-telephone text-warning me-1"></i> @contactInfo.ContactPhone</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="https://wa.me/@contactInfo.WhatsAppNumber?text=Hello%20The%20Estate%20Concierge,%20I%20would%20like%20to%20enquire%20about%20a%20luxury%20stay." target="_blank">
+                    <i class="bi bi-whatsapp text-success me-1"></i> WhatsApp Concierge
+                </a>
+                <span class="text-white-50">|</span>
+                <span><i class="bi bi-shield-check text-warning me-1"></i> Guaranteed Best Luxury Rates</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Luxury Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-estate sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-3" asp-controller="Home" asp-action="Index">
+                <div class="brand-monogram">TE</div>
+                <div>
+                    <h1 class="brand-text">THE ESTATE</h1>
+                    <p class="brand-subtext">Private Residences &bull; Sanctuary</p>
+                </div>
+            </a>
+
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <i class="bi bi-list fs-2 text-dark"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-estate @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-estate @(ViewContext.RouteData.Values["controller"]?.ToString() == "Rentals" ? "active" : "")" asp-controller="Rentals" asp-action="Index">Explore Spaces</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-estate @(ViewContext.RouteData.Values["action"]?.ToString() == "Pricing" ? "active" : "")" asp-controller="Home" asp-action="Pricing">Pricing</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-estate @(ViewContext.RouteData.Values["action"]?.ToString() == "Gallery" ? "active" : "")" asp-controller="Home" asp-action="Gallery">Gallery</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-estate @(ViewContext.RouteData.Values["action"]?.ToString() == "About" ? "active" : "")" asp-controller="Home" asp-action="About">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-estate @(ViewContext.RouteData.Values["action"]?.ToString() == "Contact" ? "active" : "")" asp-controller="Home" asp-action="Contact">Contact</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        var currentUser = await UserManager.GetUserAsync(User);
+                        bool isAdmin = User.IsInRole("Admin");
+
+                        <div class="dropdown">
+                            <button class="btn btn-outline-estate d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-5"></i>
+                                <span>@(currentUser?.FullName ?? User.Identity?.Name ?? "My Account")</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2">
+                                <li class="px-3 py-2 border-bottom mb-2">
+                                    <div class="fw-bold text-dark">@(currentUser?.FullName ?? "Valued Guest")</div>
+                                    <div class="small text-muted">@User.Identity?.Name</div>
+                                    @if (isAdmin)
+                                    {
+                                        <span class="badge bg-dark text-warning mt-1"><i class="bi bi-shield-lock me-1"></i> Admin</span>
+                                    }
+                                </li>
+                                @if (isAdmin)
+                                {
+                                    <li><a class="dropdown-item py-2 fw-semibold text-success" asp-controller="Admin" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i> Admin Dashboard</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+                                <li><a class="dropdown-item py-2" asp-controller="Account" asp-action="Dashboard"><i class="bi bi-grid me-2"></i> Guest Dashboard</a></li>
+                                <li><a class="dropdown-item py-2" asp-controller="Account" asp-action="MyBookings"><i class="bi bi-calendar-check me-2"></i> My Bookings</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                        <button type="submit" class="dropdown-item text-danger py-2"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-estate me-1">Sign In</a>
+                        <a asp-controller="Rentals" asp-action="Index" class="btn btn-gold">Book Now</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+                <i class="bi bi-check-circle-fill fs-4 me-2 text-success"></i>
+                <div>@TempData["SuccessMessage"]</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-4 me-2 text-danger"></i>
+                <div>@TempData["ErrorMessage"]</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    <!-- Main Content -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- Floating WhatsApp Widget -->
+    <a href="https://wa.me/@contactInfo.WhatsAppNumber?text=Hello%20The%20Estate%20Concierge,%20I%20would%20like%20to%20enquire%20about%20a%20private%20farmhouse%20reservation." 
+       class="whatsapp-float no-print" target="_blank" title="Chat with Estate Concierge">
+        <i class="bi bi-whatsapp"></i>
+    </a>
+
+    <!-- Lightbox Modal -->
+    <div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content bg-transparent border-0">
+                <div class="modal-body p-0 text-center position-relative">
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal"></button>
+                    <img id="lightboxImg" src="" alt="The Estate Luxury View" class="img-fluid rounded-3 shadow-lg" style="max-height: 85vh; width: auto;" />
+                    <p id="lightboxCaption" class="text-white mt-3 font-serif fs-4"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Luxury Footer -->
+    <footer class="footer-estate">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="brand-monogram">TE</div>
+                        <h4 class="text-white m-0 font-serif fs-3">THE ESTATE</h4>
+                    </div>
+                    <p class="text-white-50">
+                        An elite 5-acre private sanctuary offering heritage mansion stays, heated infinity pool escapes, sprawling lawn banquets, and presidential suites tailored for discerning guests.
+                    </p>
+                    <div class="d-flex gap-3 mt-4">
+                        <a href="#" class="btn btn-outline-gold btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="btn btn-outline-gold btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="btn btn-outline-gold btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;"><i class="bi bi-youtube"></i></a>
+                        <a href="https://wa.me/@contactInfo.WhatsAppNumber" target="_blank" class="btn btn-outline-gold btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;"><i class="bi bi-whatsapp"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h5>Quick Spaces</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2">
+                        <li><a asp-controller="Rentals" asp-action="Details" asp-route-slug="entire-farmhouse">Entire Farmhouse</a></li>
+                        <li><a asp-controller="Rentals" asp-action="Details" asp-route-slug="mansion-only">Heritage Mansion</a></li>
+                        <li><a asp-controller="Rentals" asp-action="Details" asp-route-slug="swimming-pool-only">Infinity Pool Only</a></li>
+                        <li><a asp-controller="Rentals" asp-action="Details" asp-route-slug="pool-and-mansion">Pool + Mansion</a></li>
+                        <li><a asp-controller="Rentals" asp-action="Details" asp-route-slug="premium-suite">Presidential Suite</a></li>
+                        <li><a asp-controller="Rentals" asp-action="Index">View All 9 Options &rarr;</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5>Guest Hospitality</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2">
+                        <li><a asp-controller="Home" asp-action="Pricing">Pricing & Comparison</a></li>
+                        <li><a asp-controller="Home" asp-action="Gallery">Photo Gallery & Tours</a></li>
+                        <li><a asp-controller="Home" asp-action="Faq">Frequently Asked Questions</a></li>
+                        <li><a asp-controller="Home" asp-action="Terms">Reservation & Cancellation Policy</a></li>
+                        <li><a asp-controller="Home" asp-action="Privacy">Privacy Guarantee</a></li>
+                        <li><a asp-controller="Home" asp-action="Contact">Directions & Valet Access</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5>Direct Concierge</h5>
+                    <p class="mb-2 text-white-50"><i class="bi bi-geo-alt text-warning me-2"></i>@contactInfo.PropertyAddress</p>
+                    <p class="mb-2 text-white-50"><i class="bi bi-telephone text-warning me-2"></i>@contactInfo.ContactPhone</p>
+                    <p class="mb-3 text-white-50"><i class="bi bi-envelope text-warning me-2"></i>@contactInfo.ContactEmail</p>
+                    <div class="p-3 rounded-2" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(198,166,107,0.2);">
+                        <div class="small text-warning fw-semibold"><i class="bi bi-clock-history me-1"></i> Check-in & Security</div>
+                        <div class="small text-white-50">Standard Check-in: 14:00 | Checkout: 11:00. 24/7 Security and Valet Gatekeeper on duty.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                <div>&copy; @DateTime.UtcNow.Year THE ESTATE. All Rights Reserved. Crafted for Extraordinary Escapes.</div>
+                <div class="d-flex gap-4">
+                    <a asp-controller="Home" asp-action="Terms" class="text-white-50">Terms of Stay</a>
+                    <a asp-controller="Home" asp-action="Privacy" class="text-white-50">Privacy Policy</a>
+                    <a asp-controller="Home" asp-action="Faq" class="text-white-50">Guest FAQ</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

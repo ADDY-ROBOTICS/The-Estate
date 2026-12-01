@@ -1,0 +1,178 @@
+@model TheEstate.ViewModels.ExploreViewModel
+@{
+    ViewData["Title"] = "Explore Spaces & Private Residences";
+}
+
+<div class="py-5 bg-dark text-white position-relative" style="background: linear-gradient(180deg, rgba(13,35,28,0.9) 0%, rgba(13,35,28,0.95) 100%), url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80') center/cover;">
+    <div class="container py-4 text-center">
+        <span class="text-uppercase fw-bold text-warning small" style="letter-spacing: 0.25em;">Curated Portfolio</span>
+        <h1 class="display-4 font-serif text-white mt-2">Explore Spaces & Residences</h1>
+        <div class="mx-auto mt-3" style="width: 80px; height: 3px; background-color: var(--color-gold);"></div>
+        <p class="text-white-50 mt-3 mx-auto" style="max-width: 600px;">
+            Reserve the entire 5-acre estate or rent individual facilities like the British-colonial mansion, infinity pool, or presidential suites.
+        </p>
+    </div>
+</div>
+
+<div class="container py-5 my-3">
+    <div class="row g-4">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3">
+            <div class="bg-white rounded-4 border p-4 shadow-sm sticky-top" style="top: 100px;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="m-0 font-serif fs-4 fw-bold">Refine Spaces</h5>
+                    <a asp-action="Index" class="small text-muted text-decoration-underline">Reset All</a>
+                </div>
+
+                <form method="get" asp-action="Index">
+                    <!-- Search Keyword -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Keyword Search</label>
+                        <div class="input-group">
+                            <input type="text" name="search" class="form-control form-control-sm" placeholder="Pool, Mansion, Lawn..." value="@Model.SearchQuery" />
+                            <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Rental Category</label>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="category" id="catAll" value="" @(string.IsNullOrEmpty(Model.SelectedCategory) ? "checked" : "") onchange="this.form.submit()">
+                                <label class="form-check-label small" for="catAll">All Spaces (9)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="category" id="catEntire" value="EntireProperty" @(Model.SelectedCategory == "EntireProperty" ? "checked" : "") onchange="this.form.submit()">
+                                <label class="form-check-label small" for="catEntire">Entire Farmhouse (5 Acres)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="category" id="catMansion" value="Mansion" @(Model.SelectedCategory == "Mansion" ? "checked" : "") onchange="this.form.submit()">
+                                <label class="form-check-label small" for="catMansion">Mansion & Combos</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="category" id="catOutdoor" value="OutdoorFacility" @(Model.SelectedCategory == "OutdoorFacility" ? "checked" : "") onchange="this.form.submit()">
+                                <label class="form-check-label small" for="catOutdoor">Swimming Pool / Lawns</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="category" id="catRoom" value="Room" @(Model.SelectedCategory == "Room" ? "checked" : "") onchange="this.form.submit()">
+                                <label class="form-check-label small" for="catRoom">Boutique Luxury Rooms</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Max Price -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase">
+                            Max Budget (INR)
+                        </label>
+                        <select name="maxPrice" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">Any Tariff</option>
+                            <option value="5000" selected="@(Model.MaxPrice == 5000)">Up to ₹5,000</option>
+                            <option value="10000" selected="@(Model.MaxPrice == 10000)">Up to ₹10,000</option>
+                            <option value="20000" selected="@(Model.MaxPrice == 20000)">Up to ₹20,000</option>
+                            <option value="30000" selected="@(Model.MaxPrice == 30000)">Up to ₹30,000</option>
+                        </select>
+                    </div>
+
+                    <!-- Guest Capacity -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Guest Capacity</label>
+                        <select name="minGuests" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">Any Capacity</option>
+                            <option value="2" selected="@(Model.MinGuests == 2)">2+ Guests</option>
+                            <option value="5" selected="@(Model.MinGuests == 5)">5+ Guests</option>
+                            <option value="15" selected="@(Model.MinGuests == 15)">15+ Guests</option>
+                            <option value="30" selected="@(Model.MinGuests == 30)">30+ Guests</option>
+                        </select>
+                    </div>
+
+                    <!-- Sort -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Sort By</label>
+                        <select name="sortBy" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="" selected="@(string.IsNullOrEmpty(Model.SortBy))">Recommended</option>
+                            <option value="price_asc" selected="@(Model.SortBy == "price_asc")">Tariff: Low to High</option>
+                            <option value="price_desc" selected="@(Model.SortBy == "price_desc")">Tariff: High to Low</option>
+                            <option value="capacity" selected="@(Model.SortBy == "capacity")">Highest Capacity</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold btn-sm w-100">
+                        Apply Filter
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Rental Cards Grid -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <span class="text-muted small">Showing <strong class="text-dark">@Model.Packages.Count</strong> rental spaces</span>
+                <span class="badge bg-light text-dark border"><i class="bi bi-shield-check text-success me-1"></i> Instant Live Confirmation</span>
+            </div>
+
+            @if (Model.Packages.Count == 0)
+            {
+                <div class="p-5 text-center bg-white rounded-4 border">
+                    <i class="bi bi-search fs-1 text-muted"></i>
+                    <h4 class="font-serif fs-4 mt-3">No matching spaces found</h4>
+                    <p class="text-muted small">Try broadening your search criteria or resetting filters.</p>
+                    <a asp-action="Index" class="btn btn-outline-estate btn-sm mt-2">Reset Filters</a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-4">
+                    @foreach (var pkg in Model.Packages)
+                    {
+                        <div class="col-md-6">
+                            <div class="rental-card">
+                                <div class="rental-card-img-wrapper">
+                                    <img src="@pkg.ImageUrl" alt="@pkg.Name" class="rental-card-img" />
+                                    <span class="rental-badge-category">@pkg.Category</span>
+                                    @if (pkg.IsFeatured)
+                                    {
+                                        <span class="rental-badge-featured"><i class="bi bi-star-fill me-1"></i> Featured</span>
+                                    }
+                                </div>
+                                <div class="rental-card-body">
+                                    <h3 class="rental-card-title">@pkg.Name</h3>
+                                    <p class="rental-card-tagline">@pkg.Tagline</p>
+
+                                    <div class="d-flex flex-wrap gap-2 mb-3">
+                                        <span class="spec-chip"><i class="bi bi-people"></i> Up to @pkg.MaxGuests</span>
+                                        @if (pkg.BedroomCount > 0)
+                                        {
+                                            <span class="spec-chip"><i class="bi bi-door-closed"></i> @pkg.BedroomCount Beds</span>
+                                        }
+                                        @if (pkg.SizeSqFt > 0)
+                                        {
+                                            <span class="spec-chip"><i class="bi bi-arrows-fullscreen"></i> @pkg.SizeSqFt.ToString("N0") sq ft</span>
+                                        }
+                                        <span class="spec-chip"><i class="bi bi-clock"></i> In: @pkg.CheckInTime</span>
+                                    </div>
+
+                                    <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                                        <div>
+                                            <div class="rental-card-price">₹@pkg.PriceInINR.ToString("N0")</div>
+                                            <div class="rental-card-unit">@pkg.PricingUnitDisplay</div>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a asp-controller="Rentals" asp-action="Details" asp-route-slug="@pkg.Slug" class="btn btn-outline-estate btn-sm">
+                                                Details
+                                            </a>
+                                            <a asp-controller="Booking" asp-action="Create" asp-route-packageId="@pkg.Id" class="btn btn-gold btn-sm">
+                                                Book Now
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

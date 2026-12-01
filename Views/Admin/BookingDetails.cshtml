@@ -1,0 +1,200 @@
+@model TheEstate.Models.Booking
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Booking #" + Model.BookingReference;
+    var pkg = Model.RentalPackage!;
+}
+
+<div class="mb-4">
+    <a asp-action="Bookings" class="btn btn-outline-secondary btn-sm">
+        &larr; Back to All Bookings
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Left: Overview & Details -->
+    <div class="col-lg-8">
+        <div class="bg-white rounded-3 border p-4 shadow-sm mb-4">
+            <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
+                <div>
+                    <span class="badge bg-dark text-warning">@pkg.Category</span>
+                    <h3 class="font-serif fs-3 m-0">@pkg.Name</h3>
+                    <div class="text-muted small">Reference: <strong class="text-dark">#@Model.BookingReference</strong></div>
+                </div>
+                <div>
+                    <span class="badge @(Model.Status == TheEstate.Models.BookingStatus.Confirmed ? "badge-status-confirmed" : Model.Status == TheEstate.Models.BookingStatus.Cancelled ? "badge-status-cancelled" : "badge-status-pending") px-3 py-2 fs-6">
+                        @Model.Status
+                    </span>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-sm-6">
+                    <div class="small text-muted text-uppercase fw-bold">Primary Guest</div>
+                    <div class="fs-5 font-serif fw-bold text-dark">@Model.CustomerName</div>
+                    <div class="small text-muted"><i class="bi bi-envelope me-1"></i>@Model.CustomerEmail</div>
+                    <div class="small text-muted"><i class="bi bi-telephone me-1"></i>@Model.CustomerPhone</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="small text-muted text-uppercase fw-bold">Stay Schedule</div>
+                    <div class="fs-5 font-serif fw-bold text-dark">@Model.CheckInDate.ToString("dd MMM yyyy") &rarr; @Model.CheckOutDate.ToString("dd MMM yyyy")</div>
+                    <div class="small text-muted">Guests: @Model.NumberOfGuests | Duration: @Model.DurationDaysOrNights @(pkg.PricingType == TheEstate.Models.PricingType.Per4Hours ? "slot" : "day(s)")</div>
+                    @if (!string.IsNullOrEmpty(Model.TimeSlot))
+                    {
+                        <div class="small text-muted">Slot: @Model.TimeSlot</div>
+                    }
+                </div>
+            </div>
+
+            <!-- Add-on Services Table -->
+            @if (Model.BookingServices.Count > 0)
+            {
+                <div class="pt-3 border-top mb-4">
+                    <h5 class="font-serif fs-5 mb-3">Add-On Experiences Included</h5>
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Service Name</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Total Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.BookingServices)
+                            {
+                                <tr>
+                                    <td>@s.AddonService?.Name</td>
+                                    <td>@s.Quantity</td>
+                                    <td>₹@s.UnitPrice.ToString("N0")</td>
+                                    <td class="fw-bold">₹@s.TotalPrice.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.SpecialRequests))
+            {
+                <div class="p-3 bg-light rounded-3 border mb-4">
+                    <div class="small fw-bold text-dark">Guest Special Requests:</div>
+                    <div class="small text-muted fst-italic">"@Model.SpecialRequests"</div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.CancellationReason))
+            {
+                <div class="p-3 bg-danger-subtle text-danger rounded-3 border border-danger-subtle mb-4">
+                    <div class="small fw-bold">Cancellation Reason:</div>
+                    <div class="small">@Model.CancellationReason</div>
+                </div>
+            }
+
+            <!-- Payments Audit -->
+            <div class="pt-3 border-top">
+                <h5 class="font-serif fs-5 mb-3">Payment Transactions</h5>
+                @if (Model.Payments.Count == 0)
+                {
+                    <p class="small text-muted">No payment transactions recorded yet.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>Method</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in Model.Payments)
+                                {
+                                    <tr>
+                                        <td class="font-monospace small">@p.TransactionId</td>
+                                        <td>@p.PaymentMethod</td>
+                                        <td class="fw-bold text-success">₹@p.Amount.ToString("N0")</td>
+                                        <td><span class="badge @(p.Status == TheEstate.Models.PaymentStatus.Completed ? "bg-success" : "bg-danger")">@p.Status</span></td>
+                                        <td class="small text-muted">@p.PaidAt.ToString("dd MMM yyyy HH:mm")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Update Status & Financial Summary -->
+    <div class="col-lg-4">
+        <!-- Update Status Card -->
+        <div class="bg-white rounded-3 border p-4 shadow-sm mb-4">
+            <h5 class="font-serif fs-5 mb-3 fw-bold">Manage Status</h5>
+            <form asp-action="UpdateBookingStatus" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Change Booking Status</label>
+                    <select name="status" class="form-select">
+                        <option value="Confirmed" selected="@(Model.Status == TheEstate.Models.BookingStatus.Confirmed)">Confirmed (Active)</option>
+                        <option value="Completed" selected="@(Model.Status == TheEstate.Models.BookingStatus.Completed)">Completed (Checked Out)</option>
+                        <option value="Cancelled" selected="@(Model.Status == TheEstate.Models.BookingStatus.Cancelled)">Cancelled</option>
+                        <option value="Pending" selected="@(Model.Status == TheEstate.Models.BookingStatus.Pending)">Pending Payment</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-dark w-100 btn-sm">
+                    Update Reservation Status
+                </button>
+            </form>
+
+            <hr />
+
+            <div class="d-grid gap-2">
+                <a asp-controller="Booking" asp-action="Invoice" asp-route-bookingId="@Model.Id" class="btn btn-outline-estate btn-sm" target="_blank">
+                    <i class="bi bi-printer me-1"></i> View Tax Invoice
+                </a>
+                <a href="https://wa.me/@(Model.CustomerPhone.Replace(" ", "").Replace("+", ""))" target="_blank" class="btn btn-outline-success btn-sm">
+                    <i class="bi bi-whatsapp me-1"></i> Contact Guest on WhatsApp
+                </a>
+            </div>
+        </div>
+
+        <!-- Tariff Breakdown Summary -->
+        <div class="bg-white rounded-3 border p-4 shadow-sm">
+            <h5 class="font-serif fs-5 mb-3 fw-bold">Financial Summary</h5>
+            <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span>Base Accommodation:</span>
+                <strong>₹@Model.BaseAmount.ToString("N0")</strong>
+            </div>
+            @if (Model.ExtraGuestsAmount > 0)
+            {
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span>Extra Guests:</span>
+                    <strong>₹@Model.ExtraGuestsAmount.ToString("N0")</strong>
+                </div>
+            }
+            @if (Model.ServicesAmount > 0)
+            {
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span>Add-on Services:</span>
+                    <strong>₹@Model.ServicesAmount.ToString("N0")</strong>
+                </div>
+            }
+            <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span>Taxes & GST (@Model.TaxRate%):</span>
+                <strong>₹@Model.TaxAmount.ToString("N0")</strong>
+            </div>
+            <div class="d-flex justify-content-between py-3 fw-bold fs-5 text-success">
+                <span>Grand Total:</span>
+                <span>₹@Model.TotalAmount.ToString("N0")</span>
+            </div>
+        </div>
+    </div>
+</div>

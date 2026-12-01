@@ -1,0 +1,192 @@
+@model TheEstate.ViewModels.BookingCreateViewModel
+@{
+    ViewData["Title"] = "Complete Your Reservation";
+    var pkg = Model.Package!;
+    bool isHourly = pkg.PricingType == TheEstate.Models.PricingType.Per4Hours;
+}
+
+<div class="py-4 bg-dark text-white">
+    <div class="container text-center">
+        <span class="text-uppercase fw-bold text-warning small" style="letter-spacing: 0.2em;">Step 1 of 2</span>
+        <h1 class="display-5 font-serif text-white mt-1 mb-0">Reserve Your Sanctuary</h1>
+        <p class="text-white-50 small mt-1 mb-0">Select dates, customize bespoke add-on services, and enter guest details.</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <form asp-action="Create" method="post" id="bookingForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="RentalPackageId" id="rentalPackageId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger shadow-sm"></div>
+
+        <div class="row g-5">
+            <!-- Left: Form inputs -->
+            <div class="col-lg-7">
+                <!-- Package Summary Strip -->
+                <div class="p-3 bg-white rounded-4 border d-flex align-items-center gap-3 mb-4 shadow-sm">
+                    <img src="@pkg.ImageUrl" alt="@pkg.Name" class="rounded-3 object-fit-cover" style="width: 90px; height: 90px;" />
+                    <div class="flex-grow-1">
+                        <span class="badge bg-dark text-warning small">@pkg.Category</span>
+                        <h4 class="font-serif fs-4 m-0">@pkg.Name</h4>
+                        <div class="text-success fw-bold">₹@pkg.PriceInINR.ToString("N0") <span class="text-muted fw-normal small">@pkg.PricingUnitDisplay</span></div>
+                    </div>
+                    <a asp-controller="Rentals" asp-action="Index" class="btn btn-outline-secondary btn-sm">Change</a>
+                </div>
+
+                <!-- 1. Dates & Time Slots -->
+                <div class="p-4 bg-white rounded-4 border mb-4 shadow-sm">
+                    <h5 class="font-serif fs-4 mb-3"><i class="bi bi-calendar-event text-warning me-2"></i>1. Dates & Schedule</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="CheckInDate" class="form-label small fw-bold text-muted text-uppercase">Check-In Date *</label>
+                            <input asp-for="CheckInDate" type="date" class="form-control" id="checkInDate" required />
+                            <span asp-validation-for="CheckInDate" class="text-danger small"></span>
+                        </div>
+
+                        @if (isHourly)
+                        {
+                            <div class="col-md-6">
+                                <label asp-for="TimeSlot" class="form-label small fw-bold text-muted text-uppercase">4-Hour Time Slot *</label>
+                                <select asp-for="TimeSlot" class="form-select" id="timeSlot" required>
+                                    <option value="Morning (08:00 - 12:00)">Morning Slot (08:00 AM - 12:00 PM)</option>
+                                    <option value="Afternoon (13:00 - 17:00)">Afternoon Slot (01:00 PM - 05:00 PM)</option>
+                                    <option value="Evening (18:00 - 22:00)" selected>Evening Slot (06:00 PM - 10:00 PM)</option>
+                                </select>
+                                <input type="hidden" asp-for="CheckOutDate" id="checkOutDate" value="@Model.CheckInDate.ToString("yyyy-MM-dd")" />
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-md-6">
+                                <label asp-for="CheckOutDate" class="form-label small fw-bold text-muted text-uppercase">Check-Out Date *</label>
+                                <input asp-for="CheckOutDate" type="date" class="form-control" id="checkOutDate" required />
+                                <span asp-validation-for="CheckOutDate" class="text-danger small"></span>
+                            </div>
+                        }
+
+                        <div class="col-12 mt-3">
+                            <label asp-for="NumberOfGuests" class="form-label small fw-bold text-muted text-uppercase">Number of Guests *</label>
+                            <select asp-for="NumberOfGuests" class="form-select" id="numberOfGuests">
+                                @for (int i = 1; i <= pkg.MaxGuests; i++)
+                                {
+                                    <option value="@i" selected="@(i == Model.NumberOfGuests)">
+                                        @i Guests @(i > pkg.BaseGuests ? "(+₹" + pkg.ExtraGuestFee + "/guest beyond " + pkg.BaseGuests + ")" : "(Included in base tariff)")
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="NumberOfGuests" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Bespoke Optional Add-On Services -->
+                <div class="p-4 bg-white rounded-4 border mb-4 shadow-sm">
+                    <h5 class="font-serif fs-4 mb-1"><i class="bi bi-stars text-warning me-2"></i>2. Optional Add-On Services</h5>
+                    <p class="small text-muted mb-4">Elevate your stay with signature culinary and outdoor experiences:</p>
+
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var svc in Model.AvailableServices)
+                        {
+                            <div class="addon-card p-3 rounded-3 border">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="form-check d-flex align-items-center gap-2 m-0">
+                                        <input class="form-check-input addon-checkbox" type="checkbox" 
+                                               name="SelectedServices[@svc.Id]" 
+                                               id="svc_@svc.Id" 
+                                               value="1" 
+                                               data-service-id="@svc.Id" 
+                                               data-price="@svc.PriceInINR" />
+                                        <label class="form-check-label fw-bold font-serif fs-5 text-dark" for="svc_@svc.Id">
+                                            <i class="bi @svc.IconClass text-warning me-2"></i>@svc.Name
+                                        </label>
+                                    </div>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle py-2 px-3">
+                                        ₹@svc.PriceInINR.ToString("N0") @svc.UnitDisplay
+                                    </span>
+                                </div>
+                                <p class="small text-muted mt-2 mb-0 ms-4 ps-1">@svc.Description</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- 3. Guest Information -->
+                <div class="p-4 bg-white rounded-4 border shadow-sm">
+                    <h5 class="font-serif fs-4 mb-3"><i class="bi bi-person-badge text-warning me-2"></i>3. Primary Guest Contact Details</h5>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="CustomerName" class="form-label small fw-bold text-muted text-uppercase">Full Legal Name *</label>
+                            <input asp-for="CustomerName" class="form-control" placeholder="e.g. Vikramaditya Singhania" required />
+                            <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CustomerEmail" class="form-label small fw-bold text-muted text-uppercase">Email Address (For Invoice & Voucher) *</label>
+                            <input asp-for="CustomerEmail" type="email" class="form-control" placeholder="guest@example.com" required />
+                            <span asp-validation-for="CustomerEmail" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CustomerPhone" class="form-label small fw-bold text-muted text-uppercase">Mobile Phone Number *</label>
+                            <input asp-for="CustomerPhone" type="tel" class="form-control" placeholder="+91 96608 46577" required />
+                            <span asp-validation-for="CustomerPhone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="SpecialRequests" class="form-label small fw-bold text-muted text-uppercase">Special Requests & Dietary Requirements</label>
+                            <textarea asp-for="SpecialRequests" rows="3" class="form-control" placeholder="Please mention dietary restrictions, arrival vehicle count, or celebration specifics..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Dynamic Price Summary Card -->
+            <div class="col-lg-5">
+                <div class="price-breakdown-card sticky-top" style="top: 100px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <h4 class="font-serif fs-4 m-0 fw-bold">Tariff Summary</h4>
+                        <span class="badge bg-light text-dark border">INR (₹)</span>
+                    </div>
+
+                    <div class="price-row">
+                        <span>Base Rental Tariff <span id="summaryDurationLabel" class="small text-muted">(@(Model.CalculatedPrice?.DurationUnits ?? 1) @(isHourly ? "slot" : "day(s)"))</span></span>
+                        <strong id="summaryBaseAmount">₹@(Model.CalculatedPrice?.BaseTotal.ToString("N0") ?? pkg.PriceInINR.ToString("N0"))</strong>
+                    </div>
+
+                    <div class="price-row">
+                        <span>Additional Guests</span>
+                        <strong id="summaryExtraGuests">₹@(Model.CalculatedPrice?.ExtraGuestsTotal.ToString("N0") ?? "0")</strong>
+                    </div>
+
+                    <div class="price-row">
+                        <span>Selected Add-On Services</span>
+                        <strong id="summaryServicesAmount">₹@(Model.CalculatedPrice?.ServicesTotal.ToString("N0") ?? "0")</strong>
+                    </div>
+
+                    <div class="price-row">
+                        <span>Applicable GST (18%)</span>
+                        <strong id="summaryTaxAmount">₹@(Model.CalculatedPrice?.TaxAmount.ToString("N0") ?? "0")</strong>
+                    </div>
+
+                    <div class="price-row total">
+                        <div>
+                            <div class="font-serif fs-4 fw-bold text-dark">Grand Total</div>
+                            <div class="small text-muted">All inclusive &bull; Secure checkout</div>
+                        </div>
+                        <div class="font-serif fs-3 fw-bold text-success" id="summaryTotalAmount">
+                            ₹@(Model.CalculatedPrice?.GrandTotal.ToString("N0") ?? pkg.PriceInINR.ToString("N0"))
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-gold btn-lg w-100 py-3">
+                            Proceed to Review & Payment &rarr;
+                        </button>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 mt-4 small text-muted border">
+                        <div class="fw-bold text-dark mb-1"><i class="bi bi-shield-lock text-success me-1"></i> Conflict-Free Guarantee</div>
+                        <div>Our system verifies availability in real-time. Submitting this reservation temporarily holds your slot during checkout.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

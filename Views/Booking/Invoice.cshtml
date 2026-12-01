@@ -1,0 +1,151 @@
+@model TheEstate.ViewModels.InvoiceViewModel
+@{
+    ViewData["Title"] = "Tax Invoice - " + Model.Booking.BookingReference;
+    var b = Model.Booking;
+    var pkg = b.RentalPackage!;
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <a asp-controller="Booking" asp-action="Confirmation" asp-route-bookingId="@b.Id" class="btn btn-outline-secondary btn-sm">
+            &larr; Back to Confirmation
+        </a>
+        <button onclick="window.print()" class="btn btn-gold btn-sm">
+            <i class="bi bi-printer me-2"></i> Print / Save as PDF
+        </button>
+    </div>
+
+    <!-- Official Tax Invoice Box -->
+    <div class="invoice-box">
+        <div class="row align-items-center border-bottom pb-4 mb-4">
+            <div class="col-sm-6">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="brand-monogram">TE</div>
+                    <div>
+                        <h2 class="font-serif fs-2 m-0 fw-bold">THE ESTATE</h2>
+                        <div class="small text-muted">Luxury Private Residences & Sanctuary</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 text-sm-end mt-3 mt-sm-0">
+                <h3 class="font-serif fs-3 text-success mb-1">TAX INVOICE</h3>
+                <div class="small text-muted">Invoice No: <strong>INV-@b.Id.ToString("D5")</strong></div>
+                <div class="small text-muted">Date: @DateTime.UtcNow.ToString("dd MMM yyyy")</div>
+                <div class="small text-muted">GSTIN: <strong>07AAAAA0000A1Z5</strong></div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-sm-6">
+                <div class="small text-uppercase fw-bold text-muted mb-1">Issued By:</div>
+                <div class="fw-bold font-serif fs-5">@Model.PropertyName</div>
+                <div class="small text-muted">@Model.PropertyAddress</div>
+                <div class="small text-muted">Email: @Model.ContactEmail &bull; Tel: @Model.ContactPhone</div>
+            </div>
+            <div class="col-sm-6 text-sm-end">
+                <div class="small text-uppercase fw-bold text-muted mb-1">Billed To (Guest):</div>
+                <div class="fw-bold font-serif fs-5">@b.CustomerName</div>
+                <div class="small text-muted">Email: @b.CustomerEmail</div>
+                <div class="small text-muted">Phone: @b.CustomerPhone</div>
+                <div class="small text-muted">Booking Reference: <strong class="text-dark">#@b.BookingReference</strong></div>
+            </div>
+        </div>
+
+        <!-- Line items -->
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Item Description</th>
+                        <th class="text-center">Dates / Slot</th>
+                        <th class="text-center">Qty / Days</th>
+                        <th class="text-end">Tariff (INR)</th>
+                        <th class="text-end">Amount (INR)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="fw-bold font-serif fs-5">@pkg.Name</div>
+                            <div class="small text-muted">Category: @pkg.Category &bull; Base guests included: @pkg.BaseGuests</div>
+                        </td>
+                        <td class="text-center small">
+                            @b.CheckInDate.ToString("dd MMM yyyy") - @b.CheckOutDate.ToString("dd MMM yyyy")
+                            @if (!string.IsNullOrEmpty(b.TimeSlot))
+                            {
+                                <div class="text-muted">(@b.TimeSlot)</div>
+                            }
+                        </td>
+                        <td class="text-center">@b.DurationDaysOrNights</td>
+                        <td class="text-end">₹@pkg.PriceInINR.ToString("N0")</td>
+                        <td class="text-end fw-semibold">₹@b.BaseAmount.ToString("N0")</td>
+                    </tr>
+
+                    @if (b.ExtraGuestsAmount > 0)
+                    {
+                        <tr>
+                            <td>
+                                <div>Extra Guests Surcharge</div>
+                                <div class="small text-muted">Additional guests beyond included base capacity</div>
+                            </td>
+                            <td class="text-center small">-</td>
+                            <td class="text-center">@(b.NumberOfGuests - pkg.BaseGuests)</td>
+                            <td class="text-end">₹@pkg.ExtraGuestFee.ToString("N0")</td>
+                            <td class="text-end fw-semibold">₹@b.ExtraGuestsAmount.ToString("N0")</td>
+                        </tr>
+                    }
+
+                    @foreach (var bs in b.BookingServices)
+                    {
+                        <tr>
+                            <td>
+                                <div>@bs.AddonService?.Name</div>
+                                <div class="small text-muted">Bespoke Experience Add-on</div>
+                            </td>
+                            <td class="text-center small">Per Stay</td>
+                            <td class="text-center">@bs.Quantity</td>
+                            <td class="text-end">₹@bs.UnitPrice.ToString("N0")</td>
+                            <td class="text-end fw-semibold">₹@bs.TotalPrice.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4" class="text-end fw-bold">Subtotal Before Tax:</td>
+                        <td class="text-end fw-bold">₹@((b.BaseAmount + b.ExtraGuestsAmount + b.ServicesAmount).ToString("N0"))</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="text-end">CGST (9.0%):</td>
+                        <td class="text-end">₹@((b.TaxAmount / 2).ToString("N2"))</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="text-end">SGST (9.0%):</td>
+                        <td class="text-end">₹@((b.TaxAmount / 2).ToString("N2"))</td>
+                    </tr>
+                    <tr class="table-light">
+                        <td colspan="4" class="text-end fw-bold font-serif fs-4 text-dark">Grand Total Paid:</td>
+                        <td class="text-end fw-bold font-serif fs-4 text-success">₹@b.TotalAmount.ToString("N0")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Payment details -->
+        <div class="row align-items-center pt-3 border-top">
+            <div class="col-sm-8">
+                <div class="small text-muted">
+                    <strong>Payment Record:</strong> Status: <span class="badge bg-success">PAID IN FULL</span> &bull; 
+                    Method: @(Model.Payment?.PaymentMethod ?? "Online Gateway") &bull; 
+                    Transaction Ref: @(Model.Payment?.TransactionId ?? "TXN_SIM_" + b.BookingReference)
+                </div>
+                <div class="small text-muted mt-1">
+                    This is an electronically generated luxury tax invoice requiring no physical signature.
+                </div>
+            </div>
+            <div class="col-sm-4 text-sm-end mt-3 mt-sm-0">
+                <div class="font-serif fw-bold text-dark">THE ESTATE MANAGEMENT</div>
+                <div class="small text-muted">Authorized Signatory</div>
+            </div>
+        </div>
+    </div>
+</div>

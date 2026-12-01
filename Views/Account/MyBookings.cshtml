@@ -1,0 +1,114 @@
+@model List<TheEstate.Models.Booking>
+@{
+    ViewData["Title"] = "My Reservations";
+}
+
+<div class="py-4 bg-dark text-white">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            <span class="text-uppercase fw-bold text-warning small" style="letter-spacing: 0.15em;">Guest Portal</span>
+            <h1 class="display-5 font-serif text-white m-0">My Reservations</h1>
+        </div>
+        <a asp-controller="Rentals" asp-action="Index" class="btn btn-gold btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> New Booking
+        </a>
+    </div>
+</div>
+
+<div class="container py-5 my-3">
+    @if (Model.Count == 0)
+    {
+        <div class="p-5 text-center bg-white rounded-4 border shadow-sm">
+            <i class="bi bi-calendar-x fs-1 text-muted"></i>
+            <h4 class="font-serif fs-4 mt-3">No reservation records found</h4>
+            <p class="text-muted small">You haven't made any reservations with us yet.</p>
+            <a asp-controller="Rentals" asp-action="Index" class="btn btn-gold mt-2">Explore Available Spaces</a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-4">
+            @foreach (var b in Model)
+            {
+                var pkg = b.RentalPackage!;
+                bool canCancel = b.Status == TheEstate.Models.BookingStatus.Confirmed && b.CheckInDate > DateTime.UtcNow.AddHours(24);
+
+                <div class="bg-white rounded-4 border p-4 shadow-sm">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pb-3 mb-3 border-bottom gap-2">
+                        <div>
+                            <span class="badge bg-dark text-warning me-2">#@b.BookingReference</span>
+                            <span class="badge @(b.Status == TheEstate.Models.BookingStatus.Confirmed ? "bg-success" : b.Status == TheEstate.Models.BookingStatus.Cancelled ? "bg-danger" : "bg-warning text-dark")">
+                                @b.Status
+                            </span>
+                            <span class="small text-muted ms-2">Booked on @b.CreatedAt.ToString("dd MMM yyyy")</span>
+                        </div>
+                        <div class="text-md-end">
+                            <span class="fs-4 font-serif fw-bold text-success">₹@b.TotalAmount.ToString("N0")</span>
+                            <span class="small text-muted"> (Inc. 18% GST)</span>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 align-items-center">
+                        <div class="col-md-2">
+                            <img src="@pkg.ImageUrl" alt="@pkg.Name" class="rounded-3 w-100 object-fit-cover" style="height: 100px;" />
+                        </div>
+                        <div class="col-md-4">
+                            <h5 class="font-serif fs-5 m-0">@pkg.Name</h5>
+                            <div class="small text-muted">Category: @pkg.Category</div>
+                            <div class="small text-muted"><i class="bi bi-people me-1"></i>@b.NumberOfGuests Guests</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="small text-muted text-uppercase fw-bold">Dates</div>
+                            <div class="fw-semibold">@b.CheckInDate.ToString("dd MMM") - @b.CheckOutDate.ToString("dd MMM yyyy")</div>
+                            <div class="small text-muted">Duration: @b.DurationDaysOrNights @(pkg.PricingType == TheEstate.Models.PricingType.Per4Hours ? "slot" : "day(s)")</div>
+                        </div>
+                        <div class="col-md-3 text-md-end d-flex flex-md-column gap-2 justify-content-end">
+                            <a asp-controller="Booking" asp-action="Invoice" asp-route-bookingId="@b.Id" class="btn btn-outline-estate btn-sm">
+                                <i class="bi bi-printer me-1"></i> Tax Invoice
+                            </a>
+
+                            @if (canCancel)
+                            {
+                                <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancelModal_@b.Id">
+                                    <i class="bi bi-x-circle me-1"></i> Cancel Booking
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Cancellation Modal -->
+                    @if (canCancel)
+                    {
+                        <div class="modal fade" id="cancelModal_@b.Id" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title font-serif fs-5">Cancel Reservation #@b.BookingReference</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form asp-action="CancelBooking" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="bookingId" value="@b.Id" />
+                                        <div class="modal-body">
+                                            <p class="small text-muted">
+                                                In accordance with our cancellation policy, cancellations made more than 48 hours prior to check-in are eligible for a 100% full refund.
+                                            </p>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-bold">Reason for cancellation</label>
+                                                <textarea name="reason" rows="3" class="form-control form-control-sm" placeholder="Please let us know why you need to cancel..." required></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Keep Booking</button>
+                                            <button type="submit" class="btn btn-danger btn-sm">Confirm Cancellation</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

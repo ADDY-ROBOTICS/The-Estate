@@ -1,0 +1,394 @@
+@model TheEstate.ViewModels.HomeViewModel
+@inject TheEstate.Services.ISiteSettingsService SiteSettingsService
+@{
+    ViewData["Title"] = "Your Private Escape. Your Perfect Experience.";
+    var contactInfo = await SiteSettingsService.GetContactInfoAsync();
+}
+
+<!-- Hero Section -->
+<section class="hero-section" style="background-image: url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1920&q=85');">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-9 col-xl-8">
+                <div class="hero-badge mb-3">
+                    <i class="bi bi-gem"></i> Ultra-Luxury Private Farmhouse & Sanctuary
+                </div>
+                <h1 class="display-3 text-white fw-bold mb-4 font-serif">
+                    Your Private Escape.<br />
+                    <span style="color: var(--color-gold);">Your Perfect Experience.</span>
+                </h1>
+                <p class="lead text-white-50 mb-5 fs-5 pe-lg-5">
+                    Surrender to 5 secluded acres of British-colonial grandeur, temperature-regulated infinity pool waters, manicured lawns, and anticipatory 24/7 butler service. Exclusive estate buyouts and private facility rentals tailored for milestone celebrations.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Rentals" asp-action="Index" class="btn btn-gold btn-lg">
+                        <i class="bi bi-compass me-2"></i> Explore Spaces
+                    </a>
+                    <a asp-controller="Rentals" asp-action="Details" asp-route-slug="entire-farmhouse" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-calendar2-check me-2"></i> Book Entire Estate
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Floating Luxury Search Bar -->
+<div class="container">
+    <div class="search-bar-card">
+        <form asp-controller="Rentals" asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-lg-3 col-md-6">
+                <label class="search-field-label">
+                    <i class="bi bi-house-door text-warning"></i> Space / Facility
+                </label>
+                <select name="category" class="form-select search-input">
+                    <option value="">All Spaces & Facilities</option>
+                    <option value="EntireProperty">Entire Farmhouse (5 Acres)</option>
+                    <option value="Mansion">Heritage Mansion</option>
+                    <option value="OutdoorFacility">Pool & Sprawling Lawns</option>
+                    <option value="Room">Boutique Luxury Suites</option>
+                </select>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <label class="search-field-label">
+                    <i class="bi bi-calendar-event text-warning"></i> Check-in Date
+                </label>
+                <input type="date" id="homeCheckIn" name="checkIn" class="form-control search-input" value="@Model.CheckIn?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <label class="search-field-label">
+                    <i class="bi bi-calendar-check text-warning"></i> Check-out Date
+                </label>
+                <input type="date" id="homeCheckOut" name="checkOut" class="form-control search-input" value="@Model.CheckOut?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="search-field-label">
+                    <i class="bi bi-people text-warning"></i> Guests
+                </label>
+                <select name="minGuests" class="form-select search-input">
+                    <option value="2">2 Guests</option>
+                    <option value="6">6 Guests</option>
+                    <option value="12">12 Guests</option>
+                    <option value="20">20+ Guests</option>
+                    <option value="40">40+ Guests (Event)</option>
+                </select>
+            </div>
+            <div class="col-lg-1 col-md-2">
+                <button type="submit" class="btn btn-gold w-100 py-3 d-flex align-items-center justify-content-center" title="Check Availability">
+                    <i class="bi bi-search fs-5"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Featured Rentals Section -->
+<section class="py-5 mt-5">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="text-uppercase fw-bold text-muted small" style="letter-spacing: 0.2em; color: var(--color-gold) !important;">Sanctuaries of Refinement</span>
+            <h2 class="display-5 font-serif mt-2 mb-3">Featured Private Rentals</h2>
+            <div class="mx-auto" style="width: 60px; height: 3px; background-color: var(--color-gold);"></div>
+            <p class="text-muted mt-3 mx-auto" style="max-width: 650px;">
+                Whether you desire a total private estate buyout for royal seclusion or an afternoon poolside rendezvous, each space offers handcrafted luxury.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var pkg in Model.FeaturedPackages)
+            {
+                <div class="col-lg-6 col-xl-3 col-md-6">
+                    <div class="rental-card">
+                        <div class="rental-card-img-wrapper">
+                            <img src="@pkg.ImageUrl" alt="@pkg.Name" class="rental-card-img" />
+                            <span class="rental-badge-category">@pkg.Category</span>
+                            @if (pkg.IsFeatured)
+                            {
+                                <span class="rental-badge-featured"><i class="bi bi-star-fill me-1"></i> Featured</span>
+                            }
+                        </div>
+                        <div class="rental-card-body">
+                            <h3 class="rental-card-title">@pkg.Name</h3>
+                            <p class="rental-card-tagline">@pkg.Tagline</p>
+
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                <span class="spec-chip"><i class="bi bi-people"></i> Up to @pkg.MaxGuests</span>
+                                @if (pkg.BedroomCount > 0)
+                                {
+                                    <span class="spec-chip"><i class="bi bi-door-closed"></i> @pkg.BedroomCount Beds</span>
+                                }
+                                @if (pkg.SizeSqFt > 0)
+                                {
+                                    <span class="spec-chip"><i class="bi bi-arrows-fullscreen"></i> @pkg.SizeSqFt.ToString("N0") sq ft</span>
+                                }
+                            </div>
+
+                            <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="rental-card-price">₹@pkg.PriceInINR.ToString("N0")</div>
+                                    <div class="rental-card-unit">@pkg.PricingUnitDisplay</div>
+                                </div>
+                                <a asp-controller="Rentals" asp-action="Details" asp-route-slug="@pkg.Slug" class="btn btn-outline-estate btn-sm">
+                                    Explore &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="text-center mt-5">
+            <a asp-controller="Rentals" asp-action="Index" class="btn btn-outline-estate btn-lg px-4">
+                View All 9 Rental Packages & Options &rarr;
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Property Highlights & Amenities -->
+<section class="py-5" style="background-color: var(--color-white); border-top: 1px solid rgba(22, 61, 50, 0.06); border-bottom: 1px solid rgba(22, 61, 50, 0.06);">
+    <div class="container py-4">
+        <div class="row align-items-center mb-5">
+            <div class="col-lg-6">
+                <span class="text-uppercase fw-bold small" style="letter-spacing: 0.2em; color: var(--color-gold);">Estate Amenities</span>
+                <h2 class="display-6 font-serif mt-2">World-Class Facilities Built For Connoisseurs</h2>
+            </div>
+            <div class="col-lg-6">
+                <p class="text-muted m-0">
+                    From temperature-controlled waters under the sun to Michelin-inspired open barbecue pits under star-lit skies, every moment at THE ESTATE is effortlessly orchestrated.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var fac in Model.Highlights)
+            {
+                <div class="col-lg-3 col-md-6">
+                    <div class="amenity-card">
+                        <div class="amenity-icon-circle">
+                            <i class="bi @fac.IconClass"></i>
+                        </div>
+                        <h4 class="font-serif fs-4 mb-2">@fac.Name</h4>
+                        <p class="small text-muted mb-0">@fac.Description</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Estate Story & Prestige Experience -->
+<section class="py-5" style="background-color: var(--color-primary-dark); color: #FFF;">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="position-relative">
+                    <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1000&q=80" alt="Evening at The Estate" class="img-fluid rounded-4 shadow-lg border border-warning-subtle" />
+                    <div class="position-absolute bottom-0 start-0 m-4 p-3 rounded-3" style="background: rgba(13, 35, 28, 0.88); backdrop-filter: blur(8px); border: 1px solid var(--color-gold);">
+                        <div class="text-warning fw-bold font-serif fs-4 mb-0">100% Uninterrupted Seclusion</div>
+                        <div class="small text-white-50">Private gated boundary with 24/7 round-the-clock guards</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 ps-lg-5">
+                <span class="text-uppercase fw-bold small" style="letter-spacing: 0.2em; color: var(--color-gold);">The Living Canvas</span>
+                <h2 class="display-5 text-white font-serif mt-2 mb-4">Five Acres Dedicated Exclusively To Your Story</h2>
+                <p class="text-white-50 fs-6 mb-4">
+                    Set amidst the tranquil greenery along Ring Road near 200ft in Malola, Bhilwara, THE ESTATE was conceptualized as a discreet sanctuary where families gather, milestones are toasted, and guests recharge in complete privacy.
+                </p>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-6">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(198,166,107,0.3);">
+                            <div class="display-6 fw-bold font-serif text-warning">5 Acres</div>
+                            <div class="small text-white-50">Private Gated Grounds</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(198,166,107,0.3);">
+                            <div class="display-6 fw-bold font-serif text-warning">22,000</div>
+                            <div class="small text-white-50">Sq Ft Interior Living</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(198,166,107,0.3);">
+                            <div class="display-6 fw-bold font-serif text-warning">24/7</div>
+                            <div class="small text-white-50">Personal Butler Care</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(198,166,107,0.3);">
+                            <div class="display-6 fw-bold font-serif text-warning">4.95 ★</div>
+                            <div class="small text-white-50">Guest Rating Score</div>
+                        </div>
+                    </div>
+                </div>
+
+                <a asp-controller="Home" asp-action="About" class="btn btn-gold">
+                    Discover Our Philosophy &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Gallery Preview Section -->
+<section class="py-5">
+    <div class="container py-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <div>
+                <span class="text-uppercase fw-bold text-muted small" style="letter-spacing: 0.2em; color: var(--color-gold) !important;">Visual Reverie</span>
+                <h2 class="display-6 font-serif mt-2 mb-0">Moments Across The Estate</h2>
+            </div>
+            <a asp-controller="Home" asp-action="Gallery" class="btn btn-outline-estate mt-3 mt-md-0">
+                View Full Gallery (20+ Photos) &rarr;
+            </a>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var img in Model.GalleryImages)
+            {
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="gallery-grid-item" data-title="@img.Title" data-category="@img.Category">
+                        <img src="@img.ImageUrl" alt="@img.Title" class="gallery-grid-img" />
+                        <div class="gallery-overlay">
+                            <span class="badge bg-warning text-dark mb-1 align-self-start" style="font-size: 0.7rem;">@img.Category</span>
+                            <div class="text-white font-serif fs-5 fw-bold">@img.Title</div>
+                            <small class="text-white-50"><i class="bi bi-arrows-angle-expand me-1"></i> Tap to view</small>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Guest Testimonials -->
+<section class="py-5" style="background-color: #F1ECE1;">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="text-uppercase fw-bold text-muted small" style="letter-spacing: 0.2em; color: var(--color-gold) !important;">Honored Reverence</span>
+            <h2 class="display-5 font-serif mt-2 mb-3">Words From Our Distinguished Guests</h2>
+            <div class="mx-auto" style="width: 60px; height: 3px; background-color: var(--color-gold);"></div>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var rev in Model.Testimonials)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="testimonial-card">
+                        <i class="bi bi-quote testimonial-quote-icon"></i>
+                        <div class="star-rating">
+                            @for (int i = 0; i < rev.Rating; i++)
+                            {
+                                <i class="bi bi-star-fill"></i>
+                            }
+                        </div>
+                        <p class="font-serif fs-5 mb-4 text-dark fst-italic" style="line-height: 1.6;">
+                            "@rev.Comment"
+                        </p>
+                        <div class="d-flex align-items-center gap-3 mt-auto pt-3 border-top">
+                            <div class="rounded-circle bg-dark text-warning d-flex align-items-center justify-content-center fw-bold" style="width: 44px; height: 44px;">
+                                @rev.CustomerName[0]
+                            </div>
+                            <div>
+                                <div class="fw-bold text-dark font-serif fs-5 m-0">@rev.CustomerName</div>
+                                <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>@(rev.CustomerCity ?? "Verified Guest") &bull; Stayed @rev.StayDate.ToString("MMM yyyy")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- FAQs Section -->
+<section class="py-5" style="background-color: var(--color-white);">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="text-uppercase fw-bold text-muted small" style="letter-spacing: 0.2em; color: var(--color-gold) !important;">Clarity & Assurance</span>
+            <h2 class="display-6 font-serif mt-2 mb-3">Frequently Asked Questions</h2>
+            <div class="mx-auto" style="width: 60px; height: 3px; background-color: var(--color-gold);"></div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="accordion accordion-flush" id="faqAccordion">
+                    <div class="accordion-item border rounded-3 mb-3 p-2">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold font-serif fs-5" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                Can we rent specific facilities independently without booking the entire estate?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">
+                                Yes, absolutely. THE ESTATE is uniquely designed so customers can choose between an all-inclusive Entire Farmhouse buyout (₹25,000/day) or independently rent the Heritage Mansion (₹15,000/day), 4-hour Swimming Pool slots (₹5,000), 4-hour Lawn access (₹7,000), or individual luxury boutique rooms (from ₹2,500/night).
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border rounded-3 mb-3 p-2">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold font-serif fs-5" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                What is the policy regarding double bookings and overlapping spaces?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">
+                                Our automated booking engine guarantees absolute exclusivity. Whenever a guest books the <strong>Entire Farmhouse</strong>, all sub-facilities (mansion, pool, lawn, and rooms) are automatically blocked for that date. Likewise, if the mansion is booked, conflicting room reservations are disabled to protect guest privacy.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border rounded-3 mb-3 p-2">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold font-serif fs-5" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                Are private gourmet chefs and barbecue setups available?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">
+                                Yes. During checkout, you can add our live BBQ grill master (₹3,500), private 4-course gourmet catering (₹2,500/person), evening bonfire acoustic setup (₹2,500), luxury floral decor, and additional hours.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border rounded-3 mb-3 p-2">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold font-serif fs-5" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                What payment methods do you accept, and how are prices verified?
+                            </button>
+                        </h2>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">
+                                We support instant online payments via Razorpay (UPI, Netbanking, Cards) in test mode, as well as an official Simulated Gateway test mode. All calculations (stay duration, extra guest fees, services, and 18% GST) are recalculated and verified securely on our server.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="py-5" style="background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark)); color: #FFF;">
+    <div class="container py-4 text-center">
+        <span class="text-uppercase fw-bold text-warning small" style="letter-spacing: 0.2em;">Reserve Your Seclusion</span>
+        <h2 class="display-5 font-serif text-white mt-2 mb-4">Ready To Experience The Pinnacle Of Hospitality?</h2>
+        <p class="lead text-white-50 mx-auto mb-5" style="max-width: 650px;">
+            Dates for prime weekends fill quickly. Lock in your private sanctuary or contact our concierge for bespoke multi-day arrangements.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a asp-controller="Rentals" asp-action="Index" class="btn btn-gold btn-lg px-5">
+                <i class="bi bi-calendar-check me-2"></i> Book A Space Now
+            </a>
+            <a href="https://wa.me/@contactInfo.WhatsAppNumber" target="_blank" class="btn btn-outline-light btn-lg px-4">
+                <i class="bi bi-whatsapp me-2"></i> Chat with Concierge
+            </a>
+        </div>
+    </div>
+</section>
