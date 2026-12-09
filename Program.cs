@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TheEstate.Data;
@@ -7,8 +8,16 @@ using TheEstate.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Respect cloud hosting PORT env var (Render, Railway, Fly.io) when present
+var cloudPort = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(cloudPort))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{cloudPort}");
+}
+
 // Configure Data Protection to store keys locally inside workspace
 var keysFolder = Path.Combine(builder.Environment.ContentRootPath, "keys");
+Directory.CreateDirectory(keysFolder);
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(keysFolder))
     .SetApplicationName("TheEstateApp");
@@ -24,15 +33,31 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 // Configure Database: Support both SqlServer and Sqlite seamlessly
 var dbProvider = builder.Configuration.GetValue<string>("DatabaseProvider") ?? "Sqlite";
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=TheEstate.db";
+var sqlServerConn = builder.Configuration.GetConnectionString("SqlServerConnection") ?? connectionString;
+
+// Cloud safety fallback: if configured for local Windows SQLEXPRESS/LocalDB on Linux (e.g. Render), fall back to Sqlite
+bool isLocalWindowsSql = sqlServerConn.Contains("SQLEXPRESS", StringComparison.OrdinalIgnoreCase)
+                      || sqlServerConn.Contains("localdb", StringComparison.OrdinalIgnoreCase);
+
+if (dbProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase) && !OperatingSystem.IsWindows() && isLocalWindowsSql)
+{
+    dbProvider = "Sqlite";
+}
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     if (dbProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
     {
-        var sqlServerConn = builder.Configuration.GetConnectionString("SqlServerConnection") ?? connectionString;
         options.UseSqlServer(sqlServerConn);
     }
     else
@@ -85,6 +110,8 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+app.UseForwardedHeaders();
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
@@ -92,7 +119,11 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if (string.IsNullOrWhiteSpace(cloudPort))
+{
+    app.UseHttpsRedirection();
+}
+
 app.UseStaticFiles();
 
 app.UseRouting();
