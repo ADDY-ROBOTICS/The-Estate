@@ -518,5 +518,23 @@ namespace TheEstate.Controllers
             }
             return RedirectToAction(nameof(Images));
         }
+
+        // GET: /Admin/Customers
+        public async Task<IActionResult> Customers()
+        {
+            var users = await _userManager.Users
+                .OrderByDescending(u => u.CreatedAt)
+                .ToListAsync();
+
+            var userRoles = new Dictionary<string, string>();
+            foreach (var u in users)
+            {
+                var roles = await _userManager.GetRolesAsync(u);
+                userRoles[u.Id] = roles.Count > 0 ? string.Join(", ", roles) : "Customer";
+            }
+            ViewBag.UserRoles = userRoles;
+
+            return View(users);
+        }
     }
 }

@@ -1,8 +1,8 @@
 # THE ESTATE — Luxury Farmhouse & Private Villa Rental Platform
 
-**THE ESTATE** is a full-stack, commercial-grade luxury hospitality rental and booking web platform built with **C#, ASP.NET Core MVC, Entity Framework Core, SQL Server / SQLite, and ASP.NET Core Identity**.
+**THE ESTATE** is a full-stack, commercial-grade luxury hospitality rental and booking web platform built with **C#, ASP.NET Core MVC (.NET 10), Entity Framework Core, SQL Server / SQLite, and ASP.NET Core Identity**.
 
-Inspired by world-class villa booking platforms (Aman, Soneva, Airbnb Luxe), THE ESTATE allows guests to rent an entire 5-acre private sanctuary or independently book individual facilities such as the British-colonial heritage mansion, temperature-regulated infinity pool, manicured lawns, and presidential suites.
+Located at **Ring Road, Near 200ft, Malola, Bhilwara, Rajasthan** (Concierge: `+91 96608 46577`), THE ESTATE allows guests to rent an entire 5-acre private sanctuary or independently book individual facilities such as the British-colonial heritage mansion, temperature-regulated infinity pool, manicured lawns, and presidential suites.
 
 ---
 
@@ -16,12 +16,12 @@ Inspired by world-class villa booking platforms (Aman, Soneva, Airbnb Luxe), THE
 - **Typography:**
   - Headings: *Cormorant Garamond* (Bespoke Serif)
   - Body: *Plus Jakarta Sans* (Clean, modern geometry)
-- **Features:** Floating booking search bar, hover zoom effects, glassmorphic navbar, floating WhatsApp concierge, lightbox gallery, responsive layouts for all viewports.
+- **Features:** Floating booking search bar, hover zoom effects, glassmorphic navbar, floating WhatsApp concierge, lightbox gallery, interactive Bhilwara map, and responsive layouts across all viewports.
 
 ---
 
 ## 💎 Rental Options & Standard INR Tariffs
-All tariffs are editable by administrators through the Admin Dashboard:
+All tariffs and cover photos are editable by administrators through the Admin Dashboard:
 1. **Entire Farmhouse (5 Acres Buyout):** ₹25,000 / day
 2. **Mansion Only (5 En-suite Bedrooms):** ₹15,000 / day
 3. **Swimming Pool Only (Infinity Pool & Sun Deck):** ₹5,000 / 4 hours
@@ -50,15 +50,15 @@ All tariffs are editable by administrators through the Admin Dashboard:
 ---
 
 ## 💳 Payment Gateway Integration
-- **Razorpay Integration (Test Mode):** Official checkout modal using standard order generation and SHA-256 HMAC signature verification.
-- **Simulated Test Payment Mode:** High-fidelity simulated payment gateway fallback with instant verification, transaction IDs (`TXN_SIM_...`), and booking confirmation.
+- **Razorpay Integration (Test & Live Modes):** Official checkout modal using standard order generation and SHA-256 HMAC signature verification. Configure your `RazorpayKeyId` and `RazorpayKeySecret` in **Admin → Tax & Settings** or environment variables.
+- **Simulated Test Payment Mode:** High-fidelity simulated payment gateway fallback when demo keys are active, with instant verification, transaction IDs (`TXN_SIM_...`), and booking confirmation.
 - **Security:** Zero storage of sensitive credit card numbers or CVVs.
 
 ---
 
 ## 👤 User & Admin Portals
 ### Guest & Member Experience
-- Secure registration and login via ASP.NET Core Identity.
+- Secure registration and login via ASP.NET Core Identity (`dbo.AspNetUsers`).
 - **Guest Dashboard:** Overview of upcoming trips, completed stays, and membership status.
 - **My Reservations:** Reservation cards, direct invoice access, and self-service cancellation with policy validation.
 - **Official Tax Invoice:** Itemized GST breakdown (CGST 9% + SGST 9%), printable and savable as PDF.
@@ -66,12 +66,13 @@ All tariffs are editable by administrators through the Admin Dashboard:
 ### Administrator Control Center (`/Admin`)
 - **Executive Overview:** Revenue analytics, total bookings, active bookings, unread messages, Chart.js revenue trend, and package distribution.
 - **Bookings Management:** Filter by status (`Confirmed`, `Pending`, `Cancelled`, `Completed`), customer search, and status updates.
-- **Rental Packages & Tariffs:** Edit prices, guest capacities, extra guest fees, descriptions, images, and active state.
+- **Rental Packages & Tariffs:** Edit prices, guest capacities, extra guest fees, descriptions, upload cover photos, and toggle active state.
+- **Gallery & Photos (`/Admin/Images`):** Upload real farmhouse photos directly from your computer (`wwwroot/uploads/`), assign categories, and manage gallery items.
 - **Facilities & Amenities:** Manage property highlights and features.
 - **Add-On Services:** Adjust prices and active toggles for experiences.
 - **Availability Block Manager:** Manually block specific date ranges for maintenance or private VIP reservations.
-- **Guest Inquiries:** Read and manage contact form submissions.
-- **Tax & Platform Settings:** Modify GST percentage, property contact details, cancellation policies, and payment keys.
+- **Guest Inquiries & Registered Users:** Read contact form submissions (`/Admin/Messages`) and inspect registered accounts (`/Admin/Customers`).
+- **Tax & Platform Settings:** Modify GST percentage, property address/contact details, cancellation policies, and Razorpay API keys.
 
 ---
 
@@ -89,22 +90,23 @@ All tariffs are editable by administrators through the Admin Dashboard:
 ## 🚀 Running the Project
 
 ### Prerequisites
-- [.NET 9 or .NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- SQL Server Express (`.\SQLEXPRESS`) or SQLite
 
 ### Run Command
 ```bash
 dotnet run
 ```
-The application will start, automatically run SQLite / SQL Server migrations, seed all 9 packages, facilities, addon services, administrator, customer, and sample reviews, and listen on `http://localhost:5000` (or the configured port).
+The application will start, automatically create/seed `TheEstateDb` on SQL Server (or `TheEstate.db` when set to SQLite), and listen on `http://localhost:5000`.
 
 ### Database Provider Configuration
-In `appsettings.json`, you can toggle between SQLite and SQL Server:
+In `appsettings.json`, you can toggle between SQL Server and SQLite:
 ```json
 {
-  "DatabaseProvider": "Sqlite", // or "SqlServer"
+  "DatabaseProvider": "SqlServer",
   "ConnectionStrings": {
     "DefaultConnection": "Data Source=TheEstate.db",
-    "SqlServerConnection": "Server=(localdb)\\mssqllocaldb;Database=TheEstateDb;Trusted_Connection=True;MultipleActiveResultSets=true"
+    "SqlServerConnection": "Server=.\\SQLEXPRESS;Database=TheEstateDb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
   }
 }
 ```
@@ -113,13 +115,13 @@ In `appsettings.json`, you can toggle between SQLite and SQL Server:
 
 ## 📁 Project Architecture
 ```
-DSA/
+The-Estate/
 ├── Controllers/
 │   ├── HomeController.cs        # Home, About, Contact, Pricing, Gallery, FAQs, Policies
 │   ├── RentalsController.cs     # Explore Spaces, Filtering, Package Details
 │   ├── BookingController.cs     # Booking form, Ajax Pricing, Availability, Checkout, Invoice
 │   ├── AccountController.cs     # Identity Login, Register, Guest Dashboard, My Bookings
-│   └── AdminController.cs       # Admin Overview, Bookings, Packages, Facilities, Settings
+│   └── AdminController.cs       # Dashboard, Bookings, Packages, Images, Customers, Settings
 ├── Models/
 │   ├── ApplicationUser.cs       # Custom Identity user
 │   ├── RentalPackage.cs         # 9 rental options, tariffs, capacities, categories
@@ -131,11 +133,12 @@ DSA/
 │   ├── Review.cs                # Verified customer testimonials
 │   ├── BlockedDate.cs           # Scheduled calendar maintenance blocks
 │   ├── ContactMessage.cs        # Inbound guest inquiries
-│   └── SiteSetting.cs           # GST tax rates, contact info, policies
+│   └── SiteSetting.cs           # GST tax rates, contact info, policies, Razorpay keys
 ├── Services/
 │   ├── IPricingService.cs       # Secure server-side dynamic price calculator
 │   ├── IAvailabilityService.cs  # Conflict & hierarchy double-booking prevention
-│   └── IPaymentService.cs       # Razorpay order creator, verifier & simulated gateway
+│   ├── IPaymentService.cs       # Razorpay order creator, verifier & simulated gateway
+│   └── ISiteSettingsService.cs  # Live contact, address & platform configuration helper
 ├── ViewModels/                  # Strongly-typed models for views & forms
 ├── Views/
 │   ├── Shared/                  # _Layout, _AdminLayout, _ValidationScriptsPartial
@@ -143,12 +146,11 @@ DSA/
 │   ├── Rentals/                 # Explore Index, Package Details
 │   ├── Booking/                 # Create, Checkout, Confirmation, Tax Invoice
 │   ├── Account/                 # Login, Register, Dashboard, MyBookings, AccessDenied
-│   └── Admin/                   # Dashboard, Bookings, Packages, Facilities, Services, Settings
+│   └── Admin/                   # Dashboard, Bookings, Packages, Images, Customers, Settings
 ├── wwwroot/
 │   ├── css/site.css             # Luxury styling, typography, cards, animations
 │   ├── css/admin.css            # Admin portal styling
 │   └── js/site.js               # Dynamic price calculator client, lightbox, filters
+├── Dockerfile                   # Containerized .NET 10 release build
 └── Program.cs                   # App configuration, DI, Identity, Seeding
 ```
-#   T h e - E s t a t e  
- 

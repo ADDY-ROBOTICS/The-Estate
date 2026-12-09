@@ -1,0 +1,20 @@
+# Build & NuGet artifacts
+bin/
+obj/
+packages/
+.vs/
+*.user
+*.suo
+
+# Local database & DataProtection keys
+*.db
+*.db-shm
+*.db-wal
+keys/
+
+# User-uploaded photos
+wwwroot/uploads/
+
+# OS files
+.DS_Store
+Thumbs.db

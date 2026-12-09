@@ -1,0 +1,49 @@
+@model List<TheEstate.Models.ApplicationUser>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Registered Users (AspNetUsers)";
+    var userRoles = ViewBag.UserRoles as Dictionary<string, string> ?? new Dictionary<string, string>();
+}
+
+<div class="bg-white rounded-3 border p-4 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h5 class="font-serif fs-5 m-0 fw-bold">Registered Accounts in Database (@Model.Count)</h5>
+            <div class="small text-muted">Stored in SQL Server table <code>dbo.AspNetUsers</code> inside database <code>TheEstateDb</code>.</div>
+        </div>
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+            <i class="bi bi-database-check me-1"></i> SQL Server Connected
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Full Name</th>
+                    <th>Email / Username</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Role</th>
+                    <th>Registered On (UTC)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    var role = userRoles.GetValueOrDefault(u.Id, "Customer");
+                    <tr>
+                        <td class="fw-bold text-dark">@u.FullName</td>
+                        <td>@u.Email</td>
+                        <td>@(u.PhoneNumber ?? "-")</td>
+                        <td>@(u.City ?? "-")</td>
+                        <td>
+                            <span class="badge @(role.Contains("Admin") ? "bg-dark text-warning" : "bg-light text-dark border")">@role</span>
+                        </td>
+                        <td class="small text-muted">@u.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
